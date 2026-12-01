@@ -11,4 +11,5 @@ struct ActiveEffect
 	std::string source;
 	int ref = -1;                     // summons: the creature, gone when the effect ends
 	std::string item, prev;           // bound items: the item given, and what it replaced
+	std::string spellId;              // the spell or enchantment cast, when it was a cast (what a recast replaces)
 };

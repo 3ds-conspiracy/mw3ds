@@ -1,0 +1,45 @@
+# Two cast-when-used items the player enchanted, both named "Exquisite Ring" (the item's own name), with different
+# enchantments: using the second must not end the first. OpenMW's ActiveSpells::addToSpells replaces a running copy
+# only of the same spell (its id, the caster and the item); the engine matched on the display name, so the second
+# ring cancelled the first one's Fortify Enchant
+3 0 0 0 0 MSG
+0.3 0 0 0 0 SEED:3+GOD
+0.3 0 0 0 0 SETSKILL:enchant:100+SETATTR:intelligence:100+SETATTR:luck:100
+0.3 0 0 0 0 GIVE:exquisite_ring_01:2
+0.3 0 0 0 0 GIVE:misc_soulgem_grand:2
+0.3 0 0 0 0 PLACE:golden%saint:300
+0.5 0 0 0
+0.3 0 0 0 0 SOULKILL:golden%saint
+0.5 0 0 0
+0.3 0 0 0 0 PLACE:golden%saint:300
+0.5 0 0 0
+0.3 0 0 0 0 SOULKILL:golden%saint
+0.5 0 0 0
+0.3 0 0 0 0 ENCHANT
+0.3 0 0 0 0 ENCHITEM:exquisite_ring_01
+0.3 0 0 0 0 ENCHGEM:misc_soulgem_grand
+0.3 0 0 0 0 ENCHTYPE:2
+0.3 0 0 0 0 ADDEFFECT:83:10:10:30:0:enchant
+0.3 0 0 0 0 ROLL:0+CONFIRM
+0.5 0 0 0
+0.3 0 0 0 0 ENCHITEM:exquisite_ring_01
+0.3 0 0 0 0 ENCHGEM:misc_soulgem_grand
+0.3 0 0 0 0 ENCHTYPE:2
+0.3 0 0 0 0 ADDEFFECT:83:20:20:30:0:enchant
+0.3 0 0 0 0 CONFIRM
+0.5 0 0 0
+0.3 0 0 0 0 ROLL:-1
+0.3 0 0 0 0 B
+0.5 0 0 0 0 B
+1 0 0 0 0 UNTIL:screen:none
+0.3 0 0 0 0 EXPECT:made:eq:2
+0.3 0 0 0 0 USEMADE:1
+2 0 0 0
+0.3 0 0 0 0 EXPECT:skill:enchant:eq:110
+0.3 0 0 0 0 USEMADE:2
+2 0 0 0
+0.3 0 0 0 0 EXPECT:skill:enchant:eq:130
+# the same ring again: its old copy ends, a fresh one starts (one magnitude, not two)
+0.3 0 0 0 0 USEMADE:1
+2 0 0 0
+0.3 0 0 0 0 EXPECT:skill:enchant:eq:130

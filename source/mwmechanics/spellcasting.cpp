@@ -221,9 +221,12 @@ void Session::releaseSpell(const SpellDef& sp, int school)
 			spellVfx(sp, 1, w.player.feet, -1, w.player.yaw);
 			break;
 		}
-	// The same spell cast again ends the old copy (OpenMW's addToSpells): one magnitude, a fresh timer
+	// The same spell cast again ends the old copy (OpenMW's addToSpells, which matches the spell's id, not its name: two
+	// enchanted items both called "Exquisite Ring" stack): one magnitude, a fresh timer. Effects from a save made before
+	// they carried the id are matched by name, as they were then
 	for (size_t k = 0; k < w.effects.size();)
-		if (!sp.name.empty() && w.effects[k].source == sp.name)
+		if (w.effects[k].spellId.empty() ? !sp.name.empty() && w.effects[k].source == sp.name
+				: !sp.id.empty() && w.effects[k].spellId == sp.id)
 			endPlayerEffect(k);
 		else
 			k++;
@@ -319,7 +322,12 @@ void Session::releaseSpell(const SpellDef& sp, int school)
 			continue;
 		}
 		if (e.range == 0)
+		{
+			size_t before = w.effects.size();
 			applyEffectToPlayer(e, sp.name);
+			for (size_t k = before; k < w.effects.size(); k++)
+				w.effects[k].spellId = sp.id;
+		}
 		else
 		{
 			if (e.range == 2)

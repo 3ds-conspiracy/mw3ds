@@ -194,6 +194,15 @@ std::optional<bool> opsItems(Session& s, const std::vector<std::string>& a)
 			s.runSpeedFor((int)w.stats.attributes[ATTR_SPEED], (int)w.stats.skills[8]));
 		return true;
 	}
+	// USEMADE:<n>: casts the n-th item made this run (1 first), so earlier enchantments can be used again
+	if (verb == "USEMADE" && a.size() >= 2)
+	{
+		size_t n = (size_t)atoi(a[1].c_str());
+		if (n < 1 || n > w.madeItems.size() || carried(w, w.madeItems[n - 1]) < 0)
+			return fail("made item " + a[1] + " not carried");
+		s.castItem(w.madeItems[n - 1]);
+		return true;
+	}
 	if (verb == "USEMADE" || verb == "EQUIPMADE" || verb == "RECHARGEMADE")
 	{
 		const InventoryItem* it = lastMade(w);
