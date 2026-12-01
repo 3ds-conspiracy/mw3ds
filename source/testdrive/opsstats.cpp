@@ -457,9 +457,14 @@ std::optional<bool> opsStats(Session& s, const std::vector<std::string>& a)
 		if (notTalking(ri) && !(s.screen == SCR_BARTER && s.barterRef == ri))
 			return fail("not talking to " + a[1] + " (LEGIT)");
 		// (the trade happens as the Barter screen's; then back to what was open: the dialogue, as its Done button does)
-		Screen before = s.screen;
-		s.openBarter(ri);
-		s.screen = before;
+		// (an open Barter screen with them is kept as it is, its merchant too: the screen draws from barterRef)
+		bool screenOpen = s.screen == SCR_BARTER && s.barterRef == ri;
+		if (!screenOpen)
+		{
+			Screen before = s.screen;
+			s.openBarter(ri);
+			s.screen = before;
+		}
 		Ref& m = w.refs[ri];
 		int index = -1;
 		const Object* o = nullptr;
@@ -507,13 +512,13 @@ std::optional<bool> opsStats(Session& s, const std::vector<std::string>& a)
 			if (offer != price && !s.haggleAccepted(price, offer))
 			{
 				logf("test: %s %s %s at %d of %d: offer refused", verb.c_str(), a[1].c_str(), a[2].c_str(), offer, price);
-				s.barterRef = -1;
+				s.barterRef = screenOpen ? ri : -1;
 				return true;
 			}
 		}
 		bool done = s.barterTrade(verb == "SELL", index, offer, from);
 		logf("test: %s %s %s for %d: %s", verb.c_str(), a[1].c_str(), a[2].c_str(), offer, done ? "done" : "refused");
-		s.barterRef = -1;
+		s.barterRef = screenOpen ? ri : -1;
 		return true;
 	}
 	if (verb == "LEVELUP" && a.size() >= 2)
