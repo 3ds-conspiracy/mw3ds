@@ -102,12 +102,22 @@ def find_morrowind():
     return [str(p) for p in seen]
 
 
+def readable(check, path):
+    """`path.is_file()` / `is_dir()` / `exists()`, False when the drive cannot be read at all. pathlib passes on errors
+    other than "not found", and Windows answers a card reader with an unformatted card or a blank disc with OSError 22
+    (WinError 1005): the drive letter exists but holds no file system."""
+    try:
+        return check(Path(path))
+    except OSError:
+        return False
+
+
 def morrowind_problem(folder):
     """Why `folder` is not a Morrowind install the converter can use, or None."""
     data = Path(folder) / "Data Files"
-    if not (data / "Morrowind.esm").is_file():
+    if not readable(Path.is_file, data / "Morrowind.esm"):
         return "There is no Data Files\\Morrowind.esm in this folder: pick the folder holding Morrowind.exe."
-    if not (data / "Morrowind.bsa").is_file():
+    if not readable(Path.is_file, data / "Morrowind.bsa"):
         return "There is no Data Files\\Morrowind.bsa in this folder."
     return None
 
@@ -294,7 +304,7 @@ def free_ram_gb():
 
 def free_disk_gb(folder):
     p = Path(folder)
-    while not p.exists() and p.parent != p:
+    while not readable(Path.exists, p) and p.parent != p:
         p = p.parent
     try:
         return shutil.disk_usage(p).free / 2 ** 30
@@ -812,7 +822,10 @@ class Wizard:
 def pc_save_files(folder):
     """The PC game's saves: Morrowind's Saves folder (Steam, GOG and disc installs keep them there)."""
     d = Path(folder) / "Saves" if folder else None
-    return sorted(d.glob("*.ess")) if d and d.is_dir() else []
+    try:
+        return sorted(d.glob("*.ess")) if d and readable(Path.is_dir, d) else []
+    except OSError:
+        return []
 
 
 def kill_tree(pid):
