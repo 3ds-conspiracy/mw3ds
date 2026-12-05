@@ -28,4 +28,5 @@ float audioLoudness(int channel);                  // RMS 0..1 around the curren
 void audioMusicPlay(const std::vector<std::string>& files, float volume, bool loop = true);
 // Options: overall effects (sounds and voices) and music volume, 0..1
 void audioSetScales(float effects, float music);
+float audioMusicMix();                             // the music channel's volume as sent to the DSP (sliders and output gain)
 void audioUpdate();

@@ -203,6 +203,12 @@ std::optional<bool> numberOfRefs(Session& s, const std::string& what, const std:
 		v = rec != w.game.sounds.end() ? audioStartVolume(rec->second.file) : -1.0f;
 		return true;
 	}
+	if (what == "musicmix")
+	{
+		// musicmix: the music channel's volume as sent to the DSP (the track's, the slider's and the output gain)
+		v = audioMusicMix();
+		return true;
+	}
 	if (what == "movieplaying")
 	{
 		v = s.moviePlaying() ? 1.0f : 0.0f;

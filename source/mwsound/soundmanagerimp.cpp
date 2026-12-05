@@ -346,10 +346,17 @@ float audioDuration(const std::string& file)
 }
 
 static float s_fxScale = 1.0f, s_musicScale = 1.0f;
+// Everything goes out this much louder: with both sliders at 100 the game was quiet on the 3DS speakers (most of all
+// an Old 2DS's one), next to other games. About +3 dB; the DSP's soft clipping (ndsp's default) rounds off the rare
+// peak this pushes past full scale
+static const float kOutputGain = 1.4f;
+static float s_musicMix = 0.0f;                  // the music channel's mix as sent to the DSP (EXPECT:musicmix)
 
 static void setMix(int ch, float volume, float pan)
 {
-	volume *= ch == kMusicChannel ? s_musicScale : s_fxScale;
+	volume *= (ch == kMusicChannel ? s_musicScale : s_fxScale) * kOutputGain;
+	if (ch == kMusicChannel)
+		s_musicMix = volume;
 	float mix[12] = {};
 	mix[0] = volume * (pan > 0.0f ? 1.0f - pan : 1.0f);
 	mix[1] = volume * (pan < 0.0f ? 1.0f + pan : 1.0f);
@@ -575,6 +582,11 @@ static bool fillStream(int i)
 		monitorOnce("musicrate", "music channel at rate %u, its file at %u", (unsigned)s_musicRateSet, (unsigned)s_musicFileRate);
 	ndspChnWaveBufAdd(kMusicChannel, &s_streamBuf[i]);
 	return true;
+}
+
+float audioMusicMix()
+{
+	return s_musicMix;
 }
 
 void audioSetScales(float effects, float music)

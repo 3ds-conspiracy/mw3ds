@@ -1,0 +1,10 @@
+# start: Seyda Neen
+# Everything goes out to the speakers 1.4 times louder than the game asks (the mixer's output gain): with both volume
+# sliders at 100 the game was quiet on the 3DS speakers, most of all an Old 2DS's. Exploration music plays at 0.3 of
+# full (as before), so the music channel is sent 0.3 x 1.4 = 0.42 with the Music slider at 100.
+3 0 0 0 0 MSG
+0.3 0 0 0 0 SEED:1+HOUR:12
+0.3 0 0 0 0 TP:-11500:-71500:150:0
+0 0 0 0 0 SETUP-END
+3 0 0 0
+0.1 0 0 0 0 EXPECT:musicmix:gt:0.415+EXPECT:musicmix:lt:0.425
