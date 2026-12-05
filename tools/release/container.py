@@ -60,6 +60,21 @@ def fetch_ffmpeg(work):
     return exe
 
 
+def env_file_value(path, name):
+    """A NAME=value line's value in a .env file, read as tools/mwtools.py load_env reads it; "" when it has none."""
+    if not path.is_file():
+        return ""
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        v = v.strip().strip('"').strip("'")
+        if k.strip() == name and v:         # (the first line with a value wins, as there)
+            return v
+    return ""
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--old3ds", action="store_true", help="for an Old 3DS / 2DS (smaller textures)")
@@ -98,10 +113,18 @@ def main():
         env_file.write_text("# The converter image passes its settings directly; this file only stops a warning.\n")
 
     env = dict(os.environ)
-    env.update(MW3DS_MORROWIND_DIR=str(MORROWIND), MW3DS_ENCODING=a.encoding, MW3DS_PLUGINS=a.plugins,
+    env.update(MW3DS_MORROWIND_DIR=str(MORROWIND), MW3DS_ENCODING=a.encoding,
                IMAGEIO_FFMPEG_EXE=str(fetch_ffmpeg(work)))
-    for k in ("MW3DS_OUT", "MW3DS_OVERLAY_DIRS"):
+    for k in ("MW3DS_OUT", "MW3DS_OVERLAY_DIRS", "MW3DS_PLUGINS"):
         env.pop(k, None)
+    # Plugins: --plugins, else a MW3DS_PLUGINS line in <output folder>/work/.env (where the instructions for the other
+    # converters send people), which the build reads itself when the variable is not set
+    plugins = a.plugins or env_file_value(env_file, "MW3DS_PLUGINS")
+    if a.plugins:
+        env["MW3DS_PLUGINS"] = a.plugins
+    names = [p.strip() for p in plugins.split(";") if p.strip()]
+    print("plugins: " + ("; ".join(names) if names else "none (add --plugins \"a.esp;b.esp\" to convert some)"),
+          flush=True)
     cmd = [sys.executable, "tools/build/build_cia.py", "--prebuilt"]
     cmd += [] if a.no_mods else ["--mods"]
     cmd += ["--old3ds"] if a.old3ds else []

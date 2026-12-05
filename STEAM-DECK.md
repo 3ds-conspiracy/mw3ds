@@ -45,6 +45,11 @@ Change the command to fit:
 - Without the optimization mods: add `--no-mods` (they make the game run faster on the 3DS; leave them on unless you
   have a reason).
 - A Polish, Czech or Hungarian game: add `--encoding win1250`; Russian or Ukrainian: `--encoding win1251`.
+- **Plugins (mods with an `.esp`):** put them in Morrowind's `Data Files` as usual, then add
+  `--plugins "First.esp;Second.esp"` with their file names in load order. Loose meshes and textures in `Data Files`
+  are picked up without it, but a mod that comes with an `.esp` (new cells, new body parts such as Better Bodies)
+  does nothing until its `.esp` is listed. A `MW3DS_PLUGINS=` line in `~/mw3ds/work/.env` works too; `--plugins`
+  wins over it. The converter prints `plugins:` near the start with what it is converting.
 - `--help` in place of the options lists them all.
 
 It ends with `done: ... is in your output folder`. The CIA is in `~/mw3ds`:
