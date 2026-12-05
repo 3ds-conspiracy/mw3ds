@@ -713,6 +713,7 @@ bool Engine::frame()
 		rendererSetNightEye(0.7f * fminf(1.0f, session->w.effectTotal(43) / 100.0f));
 		// Gamma (Display): the light curved, the fog and the clear colour with it
 		rendererSetGamma(gammaUpdate(dt));
+		rendererSetSunGain(gammaSunGain());
 		// Light brightens what the player sees a little
 		float boost = 1.0f + (session->w.effectTotal(41) > 0.0f ? 0.25f : 0.0f);
 		if (boost > 1.0f)
@@ -742,7 +743,8 @@ bool Engine::frame()
 			clear = ((u32)(dayFog[0] * 255) << 24) | ((u32)(dayFog[1] * 255) << 16) | ((u32)(dayFog[2] * 255) << 8) | 0xFF;
 		u32 curved = 0xFF;
 		for (int sh = 8; sh < 32; sh += 8)
-			curved |= (u32)(rendererCurve(((clear >> sh) & 0xFF) / 255.0f) * 255.0f + 0.5f) << sh;
+			curved |= (u32)(fminf(1.0f, rendererCurve(((clear >> sh) & 0xFF) / 255.0f) * gammaSunGain()) * 255.0f + 0.5f)
+				<< sh;
 		clear = curved;
 	}
 	float eyeCmd = 0.0f;

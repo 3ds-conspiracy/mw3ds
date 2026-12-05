@@ -1,0 +1,28 @@
+# Auto gamma in sunlight on a New 3DS. A tour of real rooms read 600-1000 lux in a room lit by daylight and 1380-1500
+# in sun (QTM tops out there), and at the old full lift, 2, the top screen was unreadable from indirect sun on. Past
+# 800 lux the lift now goes on up to 3 at 1300: 1000 lux lifts by 2.46, sun by the whole 3, and back in a dim room by
+# nothing again. From lift 2 on, the whole picture is also multiplied by up to 1.6 (the sun gain), eased in and out.
+# Auto gamma off drops the lift and eases the gain away
+3 0 0 0 0 MSG
+0.3 0 0 0 0 GOD
+0.3 0 0 0 0 SETWEATHER:Clear+HOUR:1
+1 0 0 0
+0.3 0 0 0 0 TP:-10900:-71000:600:90
+2 0 0 0
+0.3 0 0 0 0 AUTOGAMMA:on+LUX:110
+4 0 0 0
+0.3 0 0 0 0 EXPECT:gamma:lift:eq:1+EXPECT:gamma:value:eq:1
+0.3 0 0 0 0 LUX:1000
+25 0 0 0
+0.3 0 0 0 0 EXPECT:gamma:lift:gt:2.4+EXPECT:gamma:lift:lt:2.5+EXPECT:gamma:sungain:gt:1.2+EXPECT:gamma:sungain:lt:1.35
+0.3 0 0 0 0 LUX:1450
+25 0 0 0
+0.3 0 0 0 0 EXPECT:gamma:lift:eq:3+EXPECT:gamma:value:eq:3+EXPECT:gamma:sungain:eq:1.6
+0.3 0 0 0 0 LUX:110
+25 0 0 0
+0.3 0 0 0 0 EXPECT:gamma:lift:eq:1+EXPECT:gamma:value:eq:1+EXPECT:gamma:sungain:eq:1
+0.3 0 0 0 0 LUX:1450
+25 0 0 0
+0.3 0 0 0 0 AUTOGAMMA:off
+3 0 0 0
+0.3 0 0 0 0 EXPECT:gamma:auto:eq:0+EXPECT:gamma:lift:eq:1+EXPECT:gamma:sungain:lt:1.6

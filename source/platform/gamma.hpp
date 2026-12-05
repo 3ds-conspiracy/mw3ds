@@ -27,6 +27,7 @@ bool gammaAutoOn();                  // Auto gamma chosen (or by default) and a 
 float gammaUpdate(float dt);         // once a frame: polls QTM, eases; the value the renderer uses
 float gammaValue();                  // the value used now
 float gammaLift();                   // the reading's lift (1: dim surroundings or Auto off)
+float gammaSunGain();                // in sun the whole 3D picture is multiplied by this (1: none), eased
 void gammaLoadStart();               // a loading screen went up: the camera reading starts (its own thread)
 void gammaLoadEnd();                 // it comes down: the reading is waited for, the value set without easing
 // Tests (no sensor natively or in Azahar): a reading as if from QTM (lux) or from the camera at the next load (0..255;

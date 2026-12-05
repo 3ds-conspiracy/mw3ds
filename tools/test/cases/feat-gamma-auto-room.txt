@@ -15,4 +15,4 @@
 0.1 0 0 0 0 EXPECT:gamma:lift:gt:1.8+EXPECT:gamma:lift:lt:2
 0.3 0 0 0 0 LUX:1200
 25 0 0 0
-0.1 0 0 0 0 EXPECT:gamma:lift:eq:2
+0.1 0 0 0 0 EXPECT:gamma:lift:gt:2.8+EXPECT:gamma:lift:lt:2.9

@@ -331,12 +331,13 @@ std::optional<bool> numberOfWorld(Session& s, const std::string& what, const std
 			fclose(f);
 		}
 	}
-	else if (what == "gamma")       // <value|setting|auto|lift|sensor|saved>: Gamma (Display): the value used now, the bar,
+	else if (what == "gamma")       // <value|setting|auto|lift|sungain|sensor|saved>: Gamma (Display): the value used now, the bar,
 	{                               // Auto gamma on, the light reading's lift, the sensor (0 none, 1 QTM, 2 camera), settings.txt's
 		if (arg == "value") v = gammaValue();
 		else if (arg == "setting") v = g_gammaPct / 100.0f;
 		else if (arg == "auto") v = gammaAutoOn() ? 1.0f : 0.0f;
 		else if (arg == "lift") v = gammaLift();
+		else if (arg == "sungain") v = gammaSunGain();
 		else if (arg == "sensor") v = (float)gammaSensor();
 			else if (arg == "qtmopen") v = gammaQtmOpen() ? 1.0f : 0.0f;
 		else if (arg == "saved")

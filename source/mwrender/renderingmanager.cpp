@@ -159,6 +159,19 @@ void bindPipeline()
 	g_gpu.formatValid = false;      // citro2d changed the layout: the first batch sets ours up again
 	for (int i = 1; i < 6; i++)
 		C3D_TexEnvInit(C3D_GetTexEnv(i));
+	// Auto gamma's bright-light gain: the last stage multiplies every 3D draw's colour (fog and glow already in) by it,
+	// as the constant's half doubled (stage 5 is free in the world; citro2d takes it back for the HUD at C2D_Prepare)
+	if (g_gpu.sunGain > 1.001f)
+	{
+		C3D_TexEnv* env = C3D_GetTexEnv(5);
+		C3D_TexEnvSrc(env, C3D_RGB, GPU_PREVIOUS, GPU_CONSTANT);
+		C3D_TexEnvFunc(env, C3D_RGB, GPU_MODULATE);
+		C3D_TexEnvScale(env, C3D_RGB, GPU_TEVSCALE_2);
+		C3D_TexEnvSrc(env, C3D_Alpha, GPU_PREVIOUS);
+		C3D_TexEnvFunc(env, C3D_Alpha, GPU_REPLACE);
+		u32 half = (u32)(fminf(1.0f, g_gpu.sunGain * 0.5f) * 255.0f + 0.5f);
+		C3D_TexEnvColor(env, 0xFF000000 | half << 16 | half << 8 | half);
+	}
 	C3D_FVUnifSet(GPU_VERTEX_SHADER, g_gpu.uUvOffset, 0.0f, 0.0f, 0.0f, 0.0f);
 	g_gpu.uvOffset[0] = g_gpu.uvOffset[1] = 0.0f;
 	// Colour tint: the time of day's outdoors, none indoors (uniforms start at 0: always set)

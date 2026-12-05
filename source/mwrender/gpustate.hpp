@@ -50,6 +50,7 @@ struct GpuState
 	int bGamma = -1;
 	float invGamma = 1.0f;             // Gamma's exponent, 1 / gamma, in ambientAdd.w (rendererSetGamma)
 	bool gammaOn = false;
+	float sunGain = 1.0f;              // the 3D picture x this in sun (Auto gamma), combiner stage 5 (bindPipeline)
 	int bLightOn = -1;                 // shaders/cell.v.pica / shaders/skin.v.pica lightOn: the carried light's terms, skipped without one
 	int uStereoCurve = -1, bStereoOn = -1;   // ... stereoCurve / stereoOn: stereo 3D's far depth (rendererSetStereoCurve)
 	float stereoCurve[4] = { 0.0f, 0.0f, 0.0f, 0.0f };

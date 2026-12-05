@@ -114,6 +114,11 @@ void rendererSetGamma(float gamma)
 	g_gpu.invGamma = g_gpu.gammaOn ? 1.0f / gamma : 1.0f;
 }
 
+void rendererSetSunGain(float gain)
+{
+	g_gpu.sunGain = gain;
+}
+
 float rendererCurve(float v)
 {
 	return g_gpu.gammaOn && v > 0.0f ? powf(v, g_gpu.invGamma) : v;

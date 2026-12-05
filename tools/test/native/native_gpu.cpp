@@ -816,7 +816,17 @@ void C3D_TexEnvInit(C3D_TexEnv* env)
 		env->opAlpha[i] = GPU_TEVOP_A_SRC_ALPHA;
 	}
 	env->funcRgb = env->funcAlpha = GPU_REPLACE;
+	env->scaleRgb = env->scaleAlpha = 1.0f;
 	env->color = 0xFFFFFFFF;
+}
+
+void C3D_TexEnvScale(C3D_TexEnv* env, int mode, int scale)
+{
+	float k = scale == GPU_TEVSCALE_4 ? 4.0f : scale == GPU_TEVSCALE_2 ? 2.0f : 1.0f;
+	if (mode & C3D_RGB)
+		env->scaleRgb = k;
+	if (mode & C3D_Alpha)
+		env->scaleAlpha = k;
 }
 void C3D_TexEnvSrc(C3D_TexEnv* env, int mode, int s1, int s2, int s3)
 {
@@ -1329,6 +1339,14 @@ void C3D_DrawElements(int, int count, int type, const void* indices)
 			out.g = tevFunc(e.funcRgb, rgb[0][1], rgb[1][1], rgb[2][1]);
 			out.b = tevFunc(e.funcRgb, rgb[0][2], rgb[1][2], rgb[2][2]);
 			out.a = tevFunc(e.funcAlpha, al[0], al[1], al[2]);
+			if (e.scaleRgb != 1.0f)
+			{
+				out.r = std::min(1.0f, out.r * e.scaleRgb);
+				out.g = std::min(1.0f, out.g * e.scaleRgb);
+				out.b = std::min(1.0f, out.b * e.scaleRgb);
+			}
+			if (e.scaleAlpha != 1.0f)
+				out.a = std::min(1.0f, out.a * e.scaleAlpha);
 			prev = out;
 		}
 		if (s_alphaTestOn && !compare(s_alphaFunc, (float)(int)(prev.a * 255.0f + 0.5f), (float)s_alphaRef))

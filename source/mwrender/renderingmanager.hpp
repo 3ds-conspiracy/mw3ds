@@ -84,6 +84,7 @@ void rendererFogRange(float& start, float& end);   // the outdoor / indoor fog t
 void rendererHorizonFog(float& start, float& end); // the distant land's past the detailed view, the last frame (0 0: none)
 // Gamma (platform/gamma.hpp): the light the world is drawn with, light ^ (1 / gamma), in the vertex shaders; 1: as Morrowind
 void rendererSetGamma(float gamma);
+void rendererSetSunGain(float gain);  // the whole 3D picture x this (1: none), up to 2
 float rendererCurve(float v);      // one 0..1 channel through it (the clear colour)
 extern C3D_Tex* g_starTexture;
 // The weathers' cloud pictures: now's, and the next one's while the weather changes (g_cloudBlend its share,

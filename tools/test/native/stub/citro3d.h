@@ -135,6 +135,7 @@ enum GpuEnum : int {
 	GPU_TRIANGLES, GPU_TEXTURE1, GPU_TEXTURE0, GPU_TEXFACE_2D, GPU_TEVOP_RGB_SRC_ALPHA, GPU_TEVOP_A_SRC_ALPHA,
 	GPU_REPEAT, GPU_MODULATE, GPU_INTERPOLATE, GPU_GEQUAL, GPU_CULL_BACK_CCW, GPU_ADD, GPU_LESS, GPU_LEQUAL, GPU_EQUAL,
 	GPU_NEVER, GPU_NOTEQUAL, GPU_BYTE, GPU_RB_RGB565, GPU_MULTIPLY_ADD,
+	GPU_TEVSCALE_1, GPU_TEVSCALE_2, GPU_TEVSCALE_4,
 	GFX_TOP, GFX_BOTTOM, GFX_LEFT, GFX_RIGHT, C3D_UNSIGNED_SHORT, C3D_UNSIGNED_BYTE, C3D_CLEAR_ALL, C3D_CLEAR_COLOR,
 	C3D_CLEAR_DEPTH, C3D_FRAME_SYNCDRAW,
 	C3D_DEFAULT_CMDBUF_SIZE = 0x40000,
@@ -160,6 +161,7 @@ struct C3D_RenderTarget;
 struct C3D_TexEnv
 {
 	int srcRgb[3], srcAlpha[3], opRgb[3], opAlpha[3], funcRgb, funcAlpha;
+	float scaleRgb, scaleAlpha;     // the result x 1, 2 or 4 (C3D_TexEnvScale), then clamped to 1
 	u32 color;
 };
 struct C3D_AttrInfo { int count; int format[8]; int elements[8]; };
@@ -222,6 +224,7 @@ void C3D_TexEnvSrc(C3D_TexEnv* env, int mode, int s1, int s2 = GPU_PRIMARY_COLOR
 void C3D_TexEnvOpRgb(C3D_TexEnv* env, int o1, int o2 = GPU_TEVOP_RGB_SRC_COLOR, int o3 = GPU_TEVOP_RGB_SRC_COLOR);
 void C3D_TexEnvFunc(C3D_TexEnv* env, int mode, int func);
 void C3D_TexEnvColor(C3D_TexEnv* env, u32 color);
+void C3D_TexEnvScale(C3D_TexEnv* env, int mode, int scale);
 void C3D_FVUnifSet(int type, int id, float x, float y, float z, float w);
 C3D_FVec* C3D_FVUnifWritePtr(int type, int id, int size);
 void C3D_BoolUnifSet(int type, int id, bool value);
