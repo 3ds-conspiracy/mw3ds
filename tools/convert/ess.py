@@ -184,7 +184,7 @@ def convert(ess, tables, infos, say):
                    "major": [c[4 + 2 * k] for k in range(5)]}
             stats["custom_class"] = {k: cls[k] for k in ("name", "desc", "specialization", "attributes", "major",
                                                          "minor")}
-            stats["class"] = "NEWCLASSID_CHARGEN"
+            stats["class"] = "$custom"                 # (the engine's id for a made class)
     if not cls:
         raise ValueError(f"class {cls_id} isn't in the converted game")
     born_attrs, born_skills = creation_stats(race, cls, female, tables["skills"])

@@ -48,6 +48,26 @@ std::optional<bool> opsStats(Session& s, const std::vector<std::string>& a)
 		logf("test: class %s", w.stats.cls.c_str());
 		return true;
 	}
+	// PCIMPORTCLASS:<class>: the player given a made class (that class's skills, attributes and specialization) the
+	// way tools/convert/ess.py once wrote it into a save imported from the PC: the class named NEWCLASSID_CHARGEN,
+	// the PC game's id, beside a made class the engine knows as $custom. SAVE then LOAD to play such a save
+	if (verb == "PCIMPORTCLASS" && a.size() >= 2)
+	{
+		std::string from = lower(spaced(a[1]));
+		const ClassDef* src = nullptr;
+		for (auto& c : w.game.classes)
+			if (lower(c.id) == from)
+				src = &c;
+		if (!src)
+			return fail("no class " + a[1]);
+		w.stats.customClass = *src;
+		w.stats.customClass.id = kCustomClassId;
+		w.stats.customClass.name = "Imported";
+		w.stats.customClass.playable = true;
+		w.stats.cls = "NEWCLASSID_CHARGEN";
+		logf("test: imported made class from %s", from.c_str());
+		return true;
+	}
 	// DUMPSPELLS: every NPC's spells as the engine has them (the record's, plus its autocalc picks), a log line per
 	// NPC and one per spell (a whole list could pass the log line's length), for tools/test/golden/golden_compare.py;
 	// a creature's: the spells it knows, those it casts in a fight, the diseases it carries

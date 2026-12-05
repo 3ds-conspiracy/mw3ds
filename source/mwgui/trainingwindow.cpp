@@ -47,10 +47,14 @@ bool Session::trainSkill(int k)
 		logf("training: refused: %s", msg.c_str());
 		return false;
 	}
+	// Exactly one point, counted towards the next level like any increase; paid for only once it is had
+	if (!raiseSkill(k))
+	{
+		logf("training: skill %d not raised, no gold taken", k);
+		return false;
+	}
 	w.removeItem("gold_001", price);
 	w.refs[barterRef].gold += price;
-	// Exactly one point, counted towards the next level like any increase
-	raiseSkill(k);
 	w.gameHour += 2.0f;
 	rechargeItems(2.0f * 3600.0f / w.timescale());
 	fade = 1.0f;

@@ -560,7 +560,7 @@ struct Session : ScriptHost, WindowManagerState, MechanicsState, RenderState, So
 	void drawLevelUp();
 	void applyLevelUp();
 	float skillNeed(int skill);
-	void raiseSkill(int skill, bool fromBook = false);
+	bool raiseSkill(int skill, bool fromBook = false);
 	void readBook(const Object* o);
 	int attrMultiplier(int attr);
 	int levelUpTotal();

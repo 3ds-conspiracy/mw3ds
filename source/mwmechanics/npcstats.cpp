@@ -35,12 +35,12 @@ float Session::skillNeed(int skill)
 
 // One point more in a skill (use, training, a skill book): major and minor skills bring the next level
 // closer, and every skill counts towards its governing attribute's multiplier at the level up
-void Session::raiseSkill(int skill, bool fromBook)
+bool Session::raiseSkill(int skill, bool fromBook)
 {
 	PlayerStats& s = w.stats;
 	const ClassDef* c = w.playerClass();
 	if (skill < 0 || skill >= 27 || skill >= (int)w.game.skills.size() || baseSkill(skill) >= 100 || !c)
-		return;
+		return false;
 	s.skillBonus[skill]++;
 	s.skills[skill]++;
 	bool major = false, minor = false;
@@ -73,6 +73,7 @@ void Session::raiseSkill(int skill, bool fromBook)
 	if ((major || minor) && s.levelProgress >= levelUpTotal())
 		notify(w.game.gmst("slevelupmsg", "You should rest and meditate on what you've learned."));
 	logf("skill %d -> %d (level progress %d)", skill, s.skills[skill], s.levelProgress);
+	return true;
 }
 
 // A skill book's first read teaches its skill
