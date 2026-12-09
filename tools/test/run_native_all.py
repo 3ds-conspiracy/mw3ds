@@ -44,12 +44,14 @@ def select_cases(filters, old3ds):
     # animation rates, issue-32-old3ds the Old 3DS profile's): left out of a run with the other profile
     # A case only the emulator can judge says "# run: emulator" (bug-quit-black-screen: the exit with the data as romfs;
     # the native build ends its run straight after the save): left out of native runs the same way
+    # A case for a translated release's data says its code page, "# data: win1250" (issue-138: the Polish font), and
+    # is run by name with run_test.py --data <folder converted with MW3DS_ENCODING=win1250>: left out here too
     console = "old" if old3ds else "new"
     other = []
     for c in cases:
         for ln in mwtools.read_lines(mwtools.CASES / f"{c}.txt")[:5]:
             m = re.match(r"^#\s*console:\s*(new|old)\s*$", ln)
-            if (m and m.group(1) != console) or re.match(r"^#\s*run:\s*emulator\s*$", ln):
+            if (m and m.group(1) != console) or re.match(r"^#\s*(run:\s*emulator|data:\s*win125[01])\s*$", ln):
                 other.append(c)
                 break
     return [c for c in cases if c not in other], other

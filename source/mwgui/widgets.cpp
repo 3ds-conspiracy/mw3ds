@@ -389,7 +389,7 @@ static float fontScale(float scale)
 	return fabsf(k - 1.0f) < 0.2f ? 1.0f : k;
 }
 
-bool uiFontGlyph(unsigned cp, int& x, int& y, float& advance)
+bool uiFontGlyph(unsigned cp, int& x, int& y, float& advance, int* w, int* h)
 {
 	const UiGlyph* g = nullptr;
 	if (cp < 256)
@@ -401,6 +401,10 @@ bool uiFontGlyph(unsigned cp, int& x, int& y, float& advance)
 	x = g->x;
 	y = g->y;
 	advance = g->advance;
+	if (w)
+		*w = g->w;
+	if (h)
+		*h = g->h;
 	return true;
 }
 

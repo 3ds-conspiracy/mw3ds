@@ -70,6 +70,10 @@ of the cell cache key and the texture cache key: another plugin set converts aga
   (default: English, German, French, Italian, Spanish), `win1250` (Polish, Czech, Hungarian), `win1251` (Russian).
   The converter decodes every game string with it (IDs, names, dialogue, books, scripts, `Morrowind.ini`, the
   font's glyph slots) and writes UTF-8; the engine draws UTF-8. File paths inside NIFs and BSAs stay as before.
+- The font's 256 slots are read as OpenMW's FontLoader reads them: code page 437's order for the win1252 releases,
+  win1251 for the Russian, and win1250 with a table of moved slots for the Polish (its letters sit at 0x80-0xA4;
+  their own win1250 places, 0xB9 for the a with ogonek and so on, are empty, zero-size slots). Where several slots
+  name one letter the first slot that draws something wins: an empty slot never takes a letter from one that has it.
 - English data gains too: bytes 0x80-0x9F are curly quotes and dashes in win1252 (one ID changes: the spell
   `wulfharth's cups` now has a real apostrophe, as OpenMW shows it).
 - Converted file names keep `[a-z0-9_]`; a name with letters outside ASCII gets `_` and a CRC of the name, or

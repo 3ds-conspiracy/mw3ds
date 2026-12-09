@@ -208,14 +208,22 @@ def parse_font(fnt, tex):
         return total
     if ink_in(ink[::-1]) > ink_in(ink) * 1.2:
         ink = ink[::-1]
-    glyphs, line, by_slot = {}, 0.0, {}
+    glyphs, line, by_slot, inked = {}, 0.0, {}, set()
     for i, x, y, w, h, advance, kerning, ascent in rects:
         ch = slot_char(i)
         if not ch or advance <= 0 or w < 0 or h < 0:
             continue
         by_slot[i] = [round(x), round(y), round(w), round(h), round(advance, 2), round(kerning, 2), round(size - ascent, 2)]
-        glyphs[ord(ch)] = by_slot[i]
         line = max(line, h)
+        # Several slots can name one character: the win1250 fonts keep their Polish letters in the slots the table
+        # above moves (ą at 0x85 and 0xA0), and their code page's own places for them (0xB9) are empty. The first slot
+        # with ink wins, as OpenMW's table is read; an empty slot never takes a letter from one that draws it
+        has_ink = w > 0 and h > 0 and ink[int(y):int(y + h), int(x):int(x + w)].any()
+        if ord(ch) in glyphs and (ord(ch) in inked or not has_ink):
+            continue
+        glyphs[ord(ch)] = by_slot[i]
+        if has_ink:
+            inked.add(ord(ch))
     for slot, chars in FONT_STAND_INS.items():
         if slot in by_slot:
             for ch in chars:

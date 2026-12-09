@@ -1,0 +1,18 @@
+# data: win1250
+# Polish letters in the game font (issue 138). A win1250 release's Magic Cards font keeps its Polish letters in the
+# slots OpenMW's FontLoader table moves (a with ogonek at 0x85 and 0xA0, e with ogonek at 0x88 ...), and the code page's
+# own places for them (0xB9, 0xEA ...) are empty, 2 pixels wide. Several slots naming one letter, the converter took the
+# last, the empty one: a / e with ogonek, c acute, z dot vanished and o acute drew as a gap; s acute (one slot) was right.
+# Needs data converted with MW3DS_ENCODING=win1250 from a Polish release's fonts (run by name, --data <that folder>).
+3 0 0 0 0 MSG
+# Every Polish letter is drawn from a glyph with a picture (the empty slots are 0 x 0, 2 to 17 wide)
+0.3 0 0 0 0 EXPECT:glyphdrawn:261:eq:1+EXPECT:glyphdrawn:281:eq:1+EXPECT:glyphdrawn:263:eq:1+EXPECT:glyphdrawn:380:eq:1+EXPECT:glyphdrawn:378:eq:1+EXPECT:glyphdrawn:243:eq:1+EXPECT:glyphdrawn:322:eq:1+EXPECT:glyphdrawn:324:eq:1+EXPECT:glyphdrawn:347:eq:1
+0.3 0 0 0 0 EXPECT:glyphdrawn:260:eq:1+EXPECT:glyphdrawn:280:eq:1+EXPECT:glyphdrawn:262:eq:1+EXPECT:glyphdrawn:379:eq:1+EXPECT:glyphdrawn:377:eq:1+EXPECT:glyphdrawn:211:eq:1+EXPECT:glyphdrawn:321:eq:1+EXPECT:glyphdrawn:323:eq:1+EXPECT:glyphdrawn:346:eq:1
+# A space draws nothing, a letter does (the check itself on the normal path)
+0.3 0 0 0 0 EXPECT:glyphdrawn:32:eq:0+EXPECT:glyphdrawn:97:eq:1+EXPECT:glyph:261:gt:3+EXPECT:glyph:243:gt:3
+# Letters that share a glyph stay apart from the plain ones they look like (a with ogonek is not a, o acute not o)
+0.3 0 0 0 0 EXPECT:glyphsame:261,97:eq:0+EXPECT:glyphsame:243,111:eq:0+EXPECT:glyphsame:380,122:eq:0+EXPECT:glyph:97:gt:3
+# The Polish pangram in a message box, as a script's would show it, small and capital
+0.3 0 0 0 0 MSGBOX:Zażółć_gęślą_jaźń._ZAŻÓŁĆ_GĘŚLĄ_JAŹŃ.:OK
+3 0 0 0 0 SHOT
+0.5 0 0 0 0 A

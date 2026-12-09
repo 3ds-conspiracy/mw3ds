@@ -525,6 +525,12 @@ std::optional<bool> numberOfWorld(Session& s, const std::string& what, const std
 		float adv = 0.0f;
 		v = uiFontGlyph((unsigned)atoi(arg.c_str()), gx, gy, adv) ? adv : 0.0f;
 	}
+	else if (what == "glyphdrawn")  // <code point>: 1 when the game font's glyph for it has a picture (an empty slot,
+	{                                 // a space's, is 0 x 0); 0 when it has none or an empty one
+		int gx, gy, gw = 0, gh = 0;
+		float adv = 0.0f;
+		v = uiFontGlyph((unsigned)atoi(arg.c_str()), gx, gy, adv, &gw, &gh) && gw > 0 && gh > 0 ? 1.0f : 0.0f;
+	}
 	else if (what == "glyphsame")   // <a>,<b>: 1 when the font draws the two code points with the same glyph; else 0
 	{
 		float a = 0.0f, b = 0.0f;
