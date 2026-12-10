@@ -234,6 +234,35 @@ def npc_info(rec, db):
     return info
 
 
+def sound_gens(db, records):
+    """The noises creatures make as their animations pass the "SoundGen: <kind>" keys (actors.sound_keys), as OpenMW's
+    Creature::getSoundIdFromSndGen picks them: for each kind (mwfiles' SNDG: 0 / 1 left / right foot, 2 / 3 swim
+    left / right, 4 moan, 5 roar, 6 scream, 7 land) the creature's own records, else those of the first other creature
+    with the same model in the game's record order (OpenMW's store keeps it; the first may have none: the diseased rat
+    comes before the rat and so sounds generic, the diseased mudcrab takes the mudcrab's), else the generic one.
+    -> (sets, index): sets, each eight lists of lowercase sound ids, one per kind (the engine plays one of them at
+    random); index: creature id -> its set."""
+    own, generic = {}, [[] for _ in range(8)]
+    for kind, creature, sound in db["SNDG"]:
+        if 0 <= kind < 8:
+            (own.setdefault(creature, [[] for _ in range(8)]) if creature else generic)[kind].append(sound)
+    models = [(k, (r.zstr("MODL") or "").lower()) for k, r in db["objects"].items() if r.tag == "CREA"]   # (file order)
+    sets, index, seen = [], {}, {}
+    for rec in records:
+        if rec.tag != "CREA" or rec.id.lower() in index:
+            continue
+        rid, model = rec.id.lower(), (rec.zstr("MODL") or "").lower()
+        twin = next((k for k, m in models if k != rid and model and m == model), None)
+        mine, kin = own.get(rid), own.get(twin) if twin else None
+        found = tuple(tuple(sorted(set((mine[k] if mine else []) or (kin[k] if kin else []) or generic[k])))
+                      for k in range(8))
+        if found not in seen:
+            seen[found] = len(sets)
+            sets.append([list(k) for k in found])
+        index[rid] = seen[found]
+    return sets, index
+
+
 def _npc_info(rec, db):
     if rec.tag == "CREA":
         return dict({"id": rec.id, "name": txt(rec.zstr("FNAM")) or rec.id, "race": "", "class": "", "faction": "",
@@ -685,6 +714,10 @@ def build(db, cells, actor_records, actor_cells):
 
     # Actors and their scripts' locals
     actors = [dict(npc_info(r, db), cells=sorted(actor_cells[i])) for i, r in enumerate(actor_records)]
+    gen_sets, gen_index = sound_gens(db, actor_records)
+    for a, r in zip(actors, actor_records):
+        if r.id.lower() in gen_index:
+            a["sndgen"] = gen_index[r.id.lower()]
     scripts_src = db["SCPT"]
     compiled = {}
 
@@ -816,7 +849,7 @@ def build(db, cells, actor_records, actor_cells):
         if rec is not None:
             objects[bid] = object_entry(rec)
 
-    sound_ids = {s.lower() for s in ENGINE_SOUNDS}
+    sound_ids = {s.lower() for s in ENGINE_SOUNDS} | {sid for g in gen_sets for kind in g for sid in kind}
     for r in read_game({"MGEF"}):
         sound_ids.update(r.zstr(t).lower() for t in ("CSND", "BSND", "HSND", "ASND") if r.zstr(t))
     for school in ("alteration", "conjuration", "destruction", "illusion", "mysticism", "restoration"):
@@ -950,6 +983,7 @@ def build(db, cells, actor_records, actor_cells):
         "leveled_items": leveled_items,
         "skills": skills,
         "sounds": sounds,
+        "sound_gens": gen_sets,
         "magic_effects": magic_effects(db),
         "start_items": player_items,
         "skip_chargen_items": extra_items,

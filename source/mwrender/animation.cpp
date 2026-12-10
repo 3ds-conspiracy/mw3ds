@@ -132,6 +132,8 @@ static void readSkeletons(FILE* f, std::vector<Skeleton>& out, u32 count, bool s
 				rd(f, k.time);
 				fread(k.id, 32, 1, f);
 				k.id[31] = 0;
+				if (k.id[0] != '!')
+					sk.plainSounds = true;
 			}
 		}
 		sk.numIdle = 0;

@@ -161,6 +161,11 @@ struct GameData
 	std::unordered_map<int, MagicEffectDef> magicEffects;
 	std::vector<SkillDef> skills;
 	std::unordered_map<std::string, SoundDef> sounds;      // lowercase sound id
+	// The noises creatures make as their animations pass the "SoundGen: <kind>" keys (tools/convert/build_game.py
+	// sound_gens, OpenMW's Creature::getSoundIdFromSndGen): per set, one list of lowercase sound ids per kind (0 / 1
+	// left / right foot, 2 / 3 swim left / right, 4 moan, 5 roar, 6 scream, 7 land); ActorDef::soundGen picks the set
+	struct SoundGenSet { std::vector<std::string> kind[8]; };
+	std::vector<SoundGenSet> soundGens;
 	// Voice lines by their lowercase "vo\...mp3" path. Their files are named from it (voiceName: the converter's
 	// snd_name), so only the path is kept; the odd one whose file isn't is kept with its file
 	std::unordered_set<std::string> voices;

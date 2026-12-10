@@ -1,0 +1,47 @@
+# start: Seyda Neen
+# issue-144: creatures make their own noises as their animations pass the "SoundGen:" keys (OpenMW's
+# CharacterController::handleTextKey, Creature::getSoundIdFromSndGen): the sound is one of the creature's own SNDG
+# records of that kind, else one of the first creature's with the same model, else the generic (DEFAULT) one. A cliff
+# racer set on the player outside Seyda Neen roars as it attacks and screams as it is hit and dies (its own records),
+# and falls to the ground with the generic Body Fall Medium (no landing of its own). A diseased mudcrab has no records
+# of its own: struck down, it screams with the mudcrab's scream (the first other creature with its model in the game's record
+# order). A diseased scrib walking up steps with the scrib's scribLEFT / scribRIGHT (its walk cycle's Left / Right keys,
+# same model; a mudcrab's walk has none). A summoned hunger has neither: it roars with Default Roar. Before the fix every count was -1: the SNDG sounds were never converted. The player kept
+# alive, blows as they are (GOD:2), skills and attributes at 100
+3 0 0 0 0 MSG
+0.3 0 0 0 0 GOD:2+SEED:1+HOUR:12
+0.3 0 0 0 0 BOOST:100
+3 0 0 0
+0.3 0 0 0 0 PLACE:cliff%racer:250
+1 0 0 0
+0.3 0 0 0 0 ENABLE:cliff%racer+HOSTILE:cliff%racer
+8 0 0 0
+0.3 0 0 0 0 SHOT
+0.1 0 0 0 0 EXPECT:soundstarted:cliff%racer%roar:ge:1
+120 0 0 0 0 KILL:cliff%racer
+3 0 0 0
+0.1 0 0 0 0 EXPECT:dead:cliff%racer
+0.1 0 0 0 0 EXPECT:soundstarted:cliff%racer%scream:ge:1
+0.1 0 0 0 0 EXPECT:soundstarted:body%fall%medium:ge:1
+0.3 0 0 0 0 PLACE:mudcrab-diseased:700
+1 0 0 0
+0.3 0 0 0 0 ENABLE:mudcrab-diseased+HOSTILE:mudcrab-diseased
+10 0 0 0
+0.3 0 0 0 0 SHOT
+120 0 0 0 0 KILL:mudcrab-diseased
+3 0 0 0
+0.1 0 0 0 0 EXPECT:soundstarted:mudcrab%scream:ge:1
+0.1 0 0 0 0 EXPECT:soundstarted:default%scream:eq:0
+0.3 0 0 0 0 PLACE:scrib%diseased:900
+1 0 0 0
+0.3 0 0 0 0 ENABLE:scrib%diseased+HOSTILE:scrib%diseased
+6 0 0 0
+0.1 0 0 0 0 EXPECT:soundstarted:scribleft:ge:1
+0.1 0 0 0 0 EXPECT:soundstarted:scribright:ge:1
+120 0 0 0 0 KILL:scrib%diseased
+0.3 0 0 0 0 PLACE:hunger_summon:300
+1 0 0 0
+0.3 0 0 0 0 ENABLE:hunger_summon+HOSTILE:hunger_summon
+10 0 0 0
+0.3 0 0 0 0 SHOT
+0.1 0 0 0 0 EXPECT:soundstarted:default%roar:ge:1

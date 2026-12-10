@@ -86,6 +86,22 @@ volume, 0.2 of the sound's own ([Sound] footsteps volume; MWSound::Type::Foot): 
 Tests: `issue-27`, `bug-footsteps-gait`, `bug-footsteps-run-even`, `bug-footsteps-walk-even`, `bug-footsteps-sneak-even`,
 `bug-footsteps-volume`.
 
+### Creatures' noises (2026-12-08, issue 144)
+
+A creature's animations carry `SoundGen: <kind>` keys: `Left` / `Right` (steps), `SwimLeft` / `SwimRight`, `Moan`
+(idles, knocked down), `Roar` (attacks), `Scream` (hits, knocked down, deaths) and `Land` (deaths). As the animation
+passes one, the creature plays one of its sounds of that kind at random (`CharacterController::handleTextKey`,
+`Creature::getSoundIdFromSndGen`). The sounds are the SNDG records: the creature's own of that kind; without any, those
+of the first other creature with the same model in the game's record order (OpenMW's store keeps it), even when that
+one has none: the diseased mudcrab and scrib sound like their healthy kin, the diseased rat (which comes before the rat)
+generic; without those, the generic record of the kind (`Default Roar`, `Body Fall Medium`, `FootBareLeft` ...). Steps
+play only on the ground, at the footsteps volume, swim strokes in water, none while the creature flies (a cliff
+racer's wing beats carry `Left` / `Right` keys but make no sound). People's `Moan`, `Roar`, `Scream` and `Land` keys
+play nothing (`Npc::getSoundIdFromSndGen`). Ours converted no SNDG records and read no SoundGen keys: every creature
+was silent but for its model's plain `Sound:` keys (the centurions, the ghosts), and every death and knockdown played
+`Body Fall Medium` instead of the creature's own keys. People keep that fall sound (OpenMW plays them none). Water
+walking's strokes are not played. Test: `issue-144`.
+
 ## The camera: first / third person and the view key held (2026-11-08, issue 102)
 
 OpenMW's `scripts/omw/camera/camera.lua` (`updatePOV`, `zoom`) and `mwrender/camera.cpp`. Our view key is SELECT.

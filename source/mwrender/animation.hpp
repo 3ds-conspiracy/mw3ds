@@ -36,7 +36,8 @@ struct Skeleton
 	std::vector<AnimGroup> groups;     // [0] = Idle, then Idle2 .. Idle9 when present
 	// Its "Sound: <id>" text keys (actors.py sound_keys), by time: played as the animation passes them
 	struct SoundKey { float time; char id[32]; };
-	std::vector<SoundKey> sounds;
+	std::vector<SoundKey> sounds;      // ... and its "SoundGen: <kind>" keys, as "!<kind>" (a creature's noise of that kind)
+	bool plainSounds = false;          // has a "Sound:" key, not only SoundGen ones
 	// The movement root ("Bip01" / "Root Bone"): walk and run cycles carry the distance walked in its
 	// horizontal translation; the game moves the actor itself, so that part is left out (else the body
 	// ran ahead over each cycle and snapped back when it looped)

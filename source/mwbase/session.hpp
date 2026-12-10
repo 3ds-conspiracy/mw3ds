@@ -93,6 +93,8 @@ struct Session : ScriptHost, WindowManagerState, MechanicsState, RenderState, So
 	void updateWorldFx();                          // placed objects with a world visual (game firstPerson.worldFx) in range
 	void updateAbilityVfx();                       // actors' abilities' continuous effects: their hit visual over and over
 	void updateAnimationSounds();                  // actors' animations' "Sound:" keys as they pass them
+	void playSoundGen(int ref, const char* kind);  // a creature's noise of that kind (SoundGen keys: "roar", "left" ...)
+	bool creatureSoundGens(int ref) const;         // a creature whose noises are its SoundGen keys'
 	void updateObjectSoundKeys();                  // ... and the groups' scripts play on objects (objectSoundKeys)
 	void playObjectGroup(int ref, const std::string& group, bool loop) override;
 	void drawCreatureFxOne(int ref, CreatureFx& st, const float eye[3], bool secondEye);

@@ -653,9 +653,9 @@ def load_db(path=None):
     tools use."""
     db = {"objects": {}, "SCPT": {}, "GLOB": {}, "GMST": {}, "CLAS": {}, "RACE": {}, "BSGN": {},
           "SPEL": {}, "SOUN": {}, "SKIL": {}, "CELL": {}, "FACT": {}, "LAND": {}, "LTEX": {}, "REGN": {},
-          "LEVC": {}, "LEVI": {}, "MGEF": {}, "PGRD": {}, "dialogue": []}
+          "LEVC": {}, "LEVI": {}, "MGEF": {}, "PGRD": {}, "SNDG": [], "dialogue": []}
     dial = None
-    skip = {"SNDG", "ENCH", "TES3"}
+    skip = {"ENCH", "TES3"}
     for r in (read_records(path) if path else read_game()):
         t = r.tag
         if t in skip:
@@ -681,6 +681,12 @@ def load_db(path=None):
             else:
                 val = ""
             db["GMST"][r.id.lower()] = val
+        elif t == "SNDG":
+            # Sound generators: (kind, creature, sound), lowercase; kind 0 / 1 left / right foot, 2 / 3 swim left /
+            # right, 4 moan, 5 roar, 6 scream, 7 land; creature "" the generic one of its kind
+            d = r.get("DATA")
+            if d and len(d) >= 4 and r.zstr("SNAM"):
+                db["SNDG"].append((struct.unpack("<i", d[:4])[0], (r.zstr("CNAM") or "").lower(), r.zstr("SNAM").lower()))
         elif t == "SKIL":
             db["SKIL"][struct.unpack("<i", r.get("INDX"))[0]] = r
         elif t == "CELL":

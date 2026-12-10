@@ -152,7 +152,9 @@ void Session::knockDown(int ri, bool out)
 			return;
 		}
 	}
-	playSound(ri, "Body Fall Medium");
+	// (a creature makes the noises its KnockDown / KnockOut group's SoundGen keys give: updateAnimationSounds)
+	if (!creatureSoundGens(ri))
+		playSound(ri, "Body Fall Medium");
 	logf("combat: %s knocked %s", r.id.c_str(), out ? "out" : "down");
 }
 

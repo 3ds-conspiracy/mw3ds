@@ -163,15 +163,17 @@ def skeleton_export(nif, groups=None):
 
     for r in nif.roots:
         walk(r, -1)
-    return {"bones": bones, "tracks": tracks, "groups": groups, "index": index, "sounds": sound_keys(nif, intervals)}
+    return {"bones": bones, "tracks": tracks, "groups": groups, "index": index, "sounds": sound_keys(nif, intervals, True)}
 
 
-def sound_keys(nif, intervals):
+def sound_keys(nif, intervals, gens=False):
     """The skeleton's "Sound: <id>" text keys inside its exported groups, [(time, sound id)]: OpenMW's
     CharacterController::handleTextKey plays each as the animation passes it, at the actor (the Heart of Lorkhan's
     Hearthit1..4 as each Keening blow starts its Idle2..5, Heartdead with its Death1; the centurions' own attack and
     rolling sounds). Not the swings' swishes nor the bows' and crossbows' pull and shot (base_anim's): the combat code
-    plays those (mwmechanics/combat.cpp, aicombat.cpp)."""
+    plays those (mwmechanics/combat.cpp, aicombat.cpp). gens: its "SoundGen: <kind>" keys too, as "!<kind>" (lowercase:
+    left, right, swimleft, swimright, moan, roar, scream, land): the engine plays a creature's sound of that kind
+    (build_game.sound_gens), as OpenMW's Creature::getSoundIdFromSndGen."""
     out = []
     for b in nif.blocks:
         if b["type"] != "NiTextKeyExtraData":
@@ -180,6 +182,10 @@ def sound_keys(nif, intervals):
             for line in text.replace(chr(13), "").split(chr(10)):
                 what, _, sound = line.partition(":")
                 sound = sound.strip()
+                if gens and what.strip().lower() == "soundgen" and sound:
+                    if any(s - 1e-4 <= t <= e + 1e-4 for s, e in intervals):
+                        out.append((float(t), "!" + sound.split()[0].lower()))
+                    continue
                 if what.strip().lower() != "sound" or not sound or sound.lower().startswith("swish")                         or sound.lower() in ("bowpull", "bowshoot", "crossbowpull", "crossbowshoot"):
                     continue
                 if any(s - 1e-4 <= t <= e + 1e-4 for s, e in intervals):

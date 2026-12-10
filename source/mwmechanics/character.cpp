@@ -424,6 +424,53 @@ static bool combatPlays(const char* id)
 		|| strcasecmp(id, "crossbowpull") == 0 || strcasecmp(id, "crossbowshoot") == 0;
 }
 
+// A creature's "SoundGen: <kind>" key ("!<kind>", actors.py sound_keys) as OpenMW's CharacterController::handleTextKey
+// and Creature::getSoundIdFromSndGen play it: one of its sounds of that kind at random (GameData::soundGens). Its steps
+// (left / right) only on the ground, strokes in water instead, none while it flies, at the footsteps volume; the rest
+// at the sound's own. A person's are left out: people's steps aren't played yet (spec/movement.md), and Morrowind
+// gives people no moan, roar, scream or landing (OpenMW's Npc::getSoundIdFromSndGen)
+static const char* const kSoundGenKinds[8] = { "left", "right", "swimleft", "swimright", "moan", "roar", "scream", "land" };
+// (OpenMW's [Sound] "footsteps volume": a soundgen Left / Right is MWSound::Type::Foot)
+static const float kFootstepsVolume = 0.2f;
+
+// A creature whose noises come from its animations' SoundGen keys (data converted with its SNDG records)
+bool Session::creatureSoundGens(int ref) const
+{
+	const Ref& r = w.refs[ref];
+	return r.recType == REC_CREA && r.actor >= 0 && w.game.actors[r.actor].soundGen >= 0;
+}
+
+void Session::playSoundGen(int ref, const char* kind)
+{
+	const Ref& r = w.refs[ref];
+	if (r.recType != REC_CREA || r.actor < 0)
+		return;
+	int set = w.game.actors[r.actor].soundGen;
+	if (set < 0 || set >= (int)w.game.soundGens.size())
+		return;
+	int k = 0;
+	while (k < 8 && strcmp(kind, kSoundGenKinds[k]) != 0)
+		k++;
+	if (k == 8)
+		return;
+	float volume = 1.0f;
+	if (k < 2)
+	{
+		// (flying: no steps; in water: strokes; in the air, falling or jumping: none)
+		if ((w.game.actors[r.actor].afloat & 0x20) || (!r.effects.empty() && w.actorLevitating(r)))
+			return;
+		if (w.underWater(r.pos[2]))
+			k += 2;
+		else if (r.falling)
+			return;
+		volume = kFootstepsVolume;
+	}
+	const std::vector<std::string>& ids = w.game.soundGens[set].kind[k];
+	// (the dice only when there is a choice: a creature's noises leave the game's other rolls as they were)
+	if (!ids.empty())
+		playSound(ref, ids[ids.size() > 1 ? rand() % ids.size() : 0], volume);
+}
+
 void Session::updateAnimationSounds()
 {
 	for (LoadedCell* l : w.loaded)
@@ -431,6 +478,10 @@ void Session::updateAnimationSounds()
 		{
 			const Skeleton& sk = actorSkeleton(l->actors, a.skeleton);
 			if (sk.sounds.empty() || a.ref < 0 || a.group < 0 || a.group >= (int)sk.groups.size())
+				continue;
+			// (only SoundGen keys, and not a creature: nothing to play)
+			bool gens = w.refs[a.ref].recType == REC_CREA;
+			if (!gens && !sk.plainSounds)
 				continue;
 			auto it = animSoundAt.find(a.ref);
 			bool seen = it != animSoundAt.end() && it->second.frame + 1 == w.frame;
@@ -441,8 +492,16 @@ void Session::updateAnimationSounds()
 			const AnimGroup& g = sk.groups[a.group];
 			auto play = [&](float lo, float hi, bool fromLo) {
 				for (const auto& k : sk.sounds)
-					if ((fromLo ? k.time >= lo - 0.001f : k.time > lo) && k.time <= hi && !combatPlays(k.id))
-						playSound(a.ref, k.id);
+					if ((fromLo ? k.time >= lo - 0.001f : k.time > lo) && k.time <= hi)
+					{
+						if (k.id[0] == '!')
+						{
+							if (gens)
+								playSoundGen(a.ref, k.id + 1);
+						}
+						else if (!combatPlays(k.id))
+							playSound(a.ref, k.id);
+					}
 			};
 			if (was.group != a.group || (a.time < was.time && a.time < g.loopStart))
 				play(g.start, a.time, true);                       // (a group begun, or begun again)
@@ -479,9 +538,8 @@ void Session::updateObjectSoundKeys()
 // Right and Left keys fall). OpenMW plays the walk at the speed the player goes, so a step comes every so far walked.
 // The cycle is the group's loop (Loop Start to Loop Stop), where it plays on: the run's feet fall half a loop apart
 struct Gait { float cycle, right, left; };
-// Every step (and stroke) plays at OpenMW's footsteps volume, 0.2 of the sound's own ([Sound] "footsteps volume": a
-// soundgen Left / Right is MWSound::Type::Foot)
-static const float kFootstepsVolume = 0.2f;
+// Every step (and stroke) plays at OpenMW's footsteps volume (kFootstepsVolume, 0.2 of the sound's own: [Sound]
+// "footsteps volume", a soundgen Left / Right is MWSound::Type::Foot)
 static const Gait kWalkGait = { 203.5f, 0.133f, 0.667f }, kRunGait = { 263.6f, 0.357f, 0.857f }, kSneakGait = { 124.1f, 0.130f, 0.565f };
 
 // Footsteps while walking; OpenMW's Npc::getSoundIdFromSndGen picks the sound: none flying, "Swim" while

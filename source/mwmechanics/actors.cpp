@@ -130,7 +130,9 @@ void Session::killNpc(int ri, bool byPlayer)
 			logf("combat: %s has no death animation", r.id.c_str());
 	}
 	w.syncActor(ri);
-	playSound(ri, "Body Fall Medium");
+	// (a creature lands with its death group's SoundGen Land key: updateAnimationSounds)
+	if (!creatureSoundGens(ri))
+		playSound(ri, "Body Fall Medium");
 	logf("combat: %s died (%s)", r.id.c_str(), r.deathGroup);
 }
 

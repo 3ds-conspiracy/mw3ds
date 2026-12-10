@@ -539,6 +539,7 @@ bool gameLoad(GameData& g, const char* path)
 		a.creature = cJSON_IsTrue(cJSON_GetObjectItem(it, "creature"));
 		a.magicka = num(it, "magicka"); a.flee = num(it, "flee"); a.soul = num(it, "soul"); a.ctype = (int)num(it, "ctype", -1); a.resistNormal = num(it, "resist_normal"); a.hello = (int)num(it, "hello", 30); a.alarm = (int)num(it, "alarm", 100);
 		a.respawn = num(it, "respawn") != 0; a.essential = num(it, "essential") != 0; a.blood = (int)num(it, "blood"); a.afloat = (u8)num(it, "afloat");
+		a.soundGen = (short)num(it, "sndgen", -1);
 		a.autocalc = num(it, "autocalc") != 0;
 		if (const cJSON* bx = cJSON_GetObjectItem(it, "box"))
 			if (cJSON_GetArraySize(bx) >= 5)
@@ -846,6 +847,18 @@ bool gameLoad(GameData& g, const char* path)
 	{
 		float share = (float)num(it, "volume", 1.0);
 		g.sounds[it->string] = { str(it, "file"), powf(10.0f, (share * 3348.0f - 3348.0f) / 2000.0f), (int)num(it, "min"), (int)num(it, "max") };
+	}
+	cJSON_ArrayForEach(it, arr(root, "sound_gens"))
+	{
+		GameData::SoundGenSet set;
+		for (int k = 0; k < 8; k++)
+		{
+			const cJSON* id;
+			cJSON_ArrayForEach(id, cJSON_GetArrayItem(it, k))
+				if (cJSON_IsString(id))
+					set.kind[k].push_back(id->valuestring);
+		}
+		g.soundGens.push_back(std::move(set));
 	}
 	forSection(root, "voices", [&](const cJSON* it) {
 		if (voiceName(it->string) == it->valuestring)
