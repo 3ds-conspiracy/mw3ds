@@ -817,6 +817,14 @@ void playerUpdate(Player& p, Scene& scene, const PlayerInput& inRaw, float dt)
 		p.pitch += in.stylusPitch;
 	}
 	p.pitch = fmaxf(-1.5f, fminf(1.5f, p.pitch));
+	// GoldenEye's Look ahead: walking forward on the ground eases the view back to level, quicker the harder the pad is
+	// pushed (none in the air, swimming or levitating, where the view steers the way up or down)
+	if (in.lookAhead && p.onGround && !p.flying && !p.swimming && p.levitate <= 0.0f)
+	{
+		const float kLookAheadSpeed = 1.5f;      // radians a second at a full push
+		float step = kLookAheadSpeed * in.moveY * dt;
+		p.pitch = fabsf(p.pitch) <= step ? 0.0f : p.pitch - copysignf(step, p.pitch);
+	}
 
 	float sy = sinf(p.yaw), cy = cosf(p.yaw);
 	float dirX = sy * in.moveY + cy * in.moveX;

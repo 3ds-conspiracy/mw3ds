@@ -33,6 +33,8 @@ struct PlayerInput
 	// Stylus layouts: how far the stylus turned the view this frame, radians (+ right, + up). A distance, not a speed:
 	// the frame's length plays no part
 	float stylusYaw = 0.0f, stylusPitch = 0.0f;
+	// GoldenEye's Look ahead: walking forward on the pad (not aiming, not looking with the D-pad) eases the view level
+	bool lookAhead = false;
 };
 
 struct Player

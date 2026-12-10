@@ -1,0 +1,21 @@
+# Classic layout on an Old 3DS (GoldenEye's pad), Look ahead (the Classic button list's X there): walking forward on
+# the Circle Pad eases the view back to level; off, the view stays where it was aimed; on, D-pad looking and backing up leave it
+3 0 0 0 0 MSG
+0.3 0 0 0 0 SEED:1+GOD:2+CONTROLS:classicold+LOOKAHEAD:off
+1 0 0 0
+0.6 0 0 0 0 DOWN
+0.1 0 0 0 0 EXPECT:pitch:le:-30+SNAP:pitch
+1.5 0 1 0
+0.1 0 0 0 0 EXPECT:pitch:eq:@0
+0.1 0 0 0 0 LOOKAHEAD:on
+0.1 0 0 0 0 SNAP:pitch
+1 0 -1 0
+0.1 0 0 0 0 EXPECT:pitch:eq:@0
+0.6 0 1 0 0 DOWN
+0.1 0 0 0 0 EXPECT:pitch:le:@-10
+1.5 0 1 0
+0.1 0 0 0 0 EXPECT:pitch:ge:-1+EXPECT:pitch:le:1
+0.6 0 0 0 0 UP
+0.1 0 0 0 0 EXPECT:pitch:ge:30
+1.5 0 1 0
+0.1 0 0 0 0 EXPECT:pitch:ge:-1+EXPECT:pitch:le:1

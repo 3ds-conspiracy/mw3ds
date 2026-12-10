@@ -292,9 +292,10 @@ std::optional<bool> opsWorld(Session& s, const std::vector<std::string>& a)
 	// GAMMA:<percent> / AUTOGAMMA:on|off: the Display settings, saved as the screen saves them. LUX:<lux>: a light reading
 	// as if from QTM (the New 3DS's), polled as it is; CAMLUMA:<0..255>: as if from the camera at the next loading screen
 	// (CAMLUMA:-1: the real inner camera there, as an Old 3DS reads it)
-	// LOOKSPEED / GETURN / GEAIM:<percent>, INVERTY:on|off (Controls > Look), SUBTITLES:on|off (Display): saved as the
+	// LOOKSPEED / GETURN / GEAIM:<percent>, INVERTY:on|off (Controls > Look), LOOKAHEAD:on|off (the GoldenEye list), SUBTITLES:on|off (Display): saved as the
 	// screens save them
-	if ((verb == "LOOKSPEED" || verb == "GETURN" || verb == "GEAIM" || verb == "INVERTY" || verb == "SUBTITLES") && a.size() >= 2)
+	if ((verb == "LOOKSPEED" || verb == "GETURN" || verb == "GEAIM" || verb == "INVERTY" || verb == "LOOKAHEAD"
+		|| verb == "SUBTITLES") && a.size() >= 2)
 	{
 		int pct = std::max(kLookMinPct, std::min(kLookMaxPct, atoi(a[1].c_str())));
 		if (verb == "LOOKSPEED") g_lookSpeed = pct;
@@ -307,6 +308,7 @@ std::optional<bool> opsWorld(Session& s, const std::vector<std::string>& a)
 		return true;
 	}
 	// DEPTH16:on|off: the top screen's 16-bit depth buffer in 2D too (Engine::createTopTargets takes it in 3D only): shots
+		else if (verb == "LOOKAHEAD") g_geLookAhead = a[1] == "on";
 	// of far surfaces fighting, in the emulator
 	if (verb == "DEPTH16" && a.size() >= 2)
 	{

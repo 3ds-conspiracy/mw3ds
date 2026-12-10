@@ -88,6 +88,8 @@ void goldenEyeInput(GoldenEyeState& ge, PlayerInput& in, float padX, float padY,
 	in.sneak = sneakOn;
 	in.togglePov = down & KEY_SELECT;
 	in.povHeld = held & KEY_SELECT;
+	// Look ahead (GoldenEye 64's option): walking forward levels the view, unless the D-pad is looking up or down
+	in.lookAhead = g_geLookAhead && !aiming && in.moveY > 0.0f && !(held & (KEY_DUP | KEY_DDOWN));
 }
 
 // The Classic layout: Morrowind's on the Xbox, on the 3DS's buttons. The same on every console but for what an Old 3DS
@@ -185,6 +187,8 @@ void classicInput(ClassicState& st, PlayerInput& in, float padX, float padY, u32
 	in.sneak = st.sneakOn;
 	in.togglePov = down & KEY_SELECT;
 	in.povHeld = held & KEY_SELECT;
+	// (GoldenEye's Look ahead too: the same pad)
+	in.lookAhead = g_geLookAhead && !(held & KEY_A) && in.moveY > 0.0f && !(held & (KEY_DUP | KEY_DDOWN));
 }
 
 // Gyro aim (g_gyroAim): the console's turn rates into the input, degrees a second, scaled by the sensitivity.

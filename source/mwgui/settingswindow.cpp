@@ -410,8 +410,10 @@ void Session::drawControls()
 	static const int kNext[4] = { CONTROLS_CLASSIC, CONTROLS_GOLDENEYE, CONTROLS_STYLUS, CONTROLS_SKYRIM };
 	static const char* kUse[4] = { "Y: Use classic", "Y: Use GoldenEye", "Y: Use stylus", "Y: Use Skyrim" };
 	int k = g_controlLayout >= 0 && g_controlLayout < 4 ? g_controlLayout : 0;
-	// (the stylus layout's list: X switches its glass buttons over the minimap on or off, between the two)
-	float bw = stylus ? 102 : 154;
+	// (the stylus layout's list: X switches its glass buttons over the minimap on or off, between the two; GoldenEye's:
+	// X switches Look ahead, walking forward levelling the view, as GoldenEye 64's option; Classic on an Old 3DS too, its pad)
+	bool lookAheadButton = goldenEye || classicOldPad3ds;
+	float bw = stylus || lookAheadButton ? 102 : 154;
 	if (uiButton(4, 208, bw, 28, kUse[k]) || (uiIn().down & KEY_Y))
 	{
 		g_controlLayout = kNext[k];
@@ -423,6 +425,13 @@ void Session::drawControls()
 		g_stylusButtons = !g_stylusButtons;
 		saveSettings();
 		notify(g_stylusButtons ? "The glass buttons show over the map." : "No buttons over the map: the stylus only looks there.");
+	}
+	else if (lookAheadButton && (uiButton(110, 208, 102, 28, g_geLookAhead ? "X: Look ahead on" : "X: Look ahead off")
+		|| (uiIn().down & KEY_X)))
+	{
+		g_geLookAhead = !g_geLookAhead;
+		saveSettings();
+		notify(g_geLookAhead ? "Look ahead on: walking forward levels the view." : "Look ahead off: the view stays where you aim it.");
 	}
 	else if (uiButton(316 - bw, 208, bw, 28, w.game.gmst("sclose", "Close"), true) || (uiIn().down & (KEY_A | KEY_B)))
 	{

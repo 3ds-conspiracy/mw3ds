@@ -21,6 +21,7 @@ int g_lookSpeed = kLookDefaultPct, g_geTurnSpeed = 100, g_stylusSpeed = 100;
 bool g_stylusButtons = true;
 int g_stickZonePct = kStickZoneDefaultPct;
 bool g_invertY = false;
+bool g_geLookAhead = true;       // (on, as GoldenEye 64's; scripted runs start with it off: LOOKAHEAD:on)
 bool g_subtitles = true;
 int g_depthMode = DEPTH_16_IN_3D;
 static int s_gyroSens = 100;      // gyro aim's sensitivity, kept while it is off
@@ -41,6 +42,7 @@ void Session::loadSettings()
 		g_stylusButtons = true;
 		g_stickZonePct = kStickZoneDefaultPct;
 		g_invertY = false;
+		g_geLookAhead = false;
 		g_subtitles = true;
 		g_depthMode = DEPTH_24;          // (DEPTH16:on asks for the 16-bit buffer)
 	}
@@ -81,6 +83,7 @@ void Session::loadSettings()
 		else if (strncmp(line, "stylusspeed=", 12) == 0)
 			g_stylusSpeed = std::max(kStylusMinPct, std::min(kStylusMaxPct, atoi(line + 12)));
 		// (an older file's geaim= is left unread: the GoldenEye aim looks at the look speed)
+		else if (strncmp(line, "lookahead=", 10) == 0) g_geLookAhead = strncmp(line + 10, "on", 2) == 0;
 		else if (strncmp(line, "inverty=", 8) == 0) g_invertY = strncmp(line + 8, "on", 2) == 0;
 		else if (strncmp(line, "subtitles=", 10) == 0) g_subtitles = strncmp(line + 10, "off", 3) != 0;
 		else if (strncmp(line, "depth=", 6) == 0 && !autotest)
@@ -122,6 +125,7 @@ void Session::saveSettings()
 	fprintf(f, "lookspeed=%d\ngeturn=%d\ninverty=%s\n", g_lookSpeed, g_geTurnSpeed, g_invertY ? "on" : "off");
 	fprintf(f, "stylusspeed=%d\nstylusbuttons=%s\n", g_stylusSpeed, g_stylusButtons ? "on" : "off");
 	fprintf(f, "stickzone=%d\n", g_stickZonePct);
+	fprintf(f, "lookahead=%s\n", g_geLookAhead ? "on" : "off");
 	fprintf(f, "subtitles=%s\n", g_subtitles ? "on" : "off");
 	fprintf(f, "depth=%s\n", g_depthMode == DEPTH_24 ? "24" : g_depthMode == DEPTH_16_IN_3D ? "16in3d" : "16");
 	fprintf(f, "view=%s\n", viewMode == VIEW_MIN ? "min" : viewMode == VIEW_MAX ? "max" : viewMode == VIEW_MID ? "mid" : "auto");
