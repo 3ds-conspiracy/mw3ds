@@ -64,6 +64,7 @@ struct Session : ScriptHost, WindowManagerState, MechanicsState, RenderState, So
 	bool pickpocketCaught(float valueTerm);       // Morrowind's pickpocket roll: true = noticed
 	int pickpocketBar(int victim, float valueTerm);   // the roll above is noticed when it is over this (0..75)
 	float aimShift = 0.0f;
+	RenderCamera hudCam = {};         // the view the frame's world was drawn from (main.cpp): the target's name goes over it
 	int hudEyes = 1;                  // passes this frame (2 in 3D)           // this eye's offset of the crosshair / target label (main.cpp, 3D)
 	float aimDepth();                 // how far away what the crosshair points at is
 	std::unordered_map<int, float> sayUntil;
@@ -376,6 +377,8 @@ struct Session : ScriptHost, WindowManagerState, MechanicsState, RenderState, So
 	void werewolfWitnesses();                     // the player just changed into a werewolf: who saw it
 	std::string targetLabel(int ref);
 	std::vector<std::string> targetPopupLines(int ref);    // the name over the crosshair, wrapped to fit the top screen
+	float targetTopOnScreen(int ref);    // the top screen's y of the top middle of what is aimed at (0: off the screen)
+	float targetPopupTop(int ref);       // where that name's box starts on the top screen
 	bool activationOffered(int ref);                       // A does something to it now (a sign: nothing)
 	std::string targetPromptText(int ref);                 // "A: Open <name>": what A does to what is aimed at
 	std::vector<std::string> targetPromptLines(int ref, float* scale = nullptr);   // ... on the bottom screen: one or two lines, at that scale

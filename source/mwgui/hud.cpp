@@ -100,6 +100,42 @@ int Session::blindView()
 	return testGod ? 0 : std::max(0, std::min(100, (int)w.effectTotal(EFF_BLIND)));
 }
 
+// The top middle of what is aimed at, on the top screen (OpenMW's RenderingManager::getScreenCoords: the middle of its
+// box's top, through the view; off the screen or behind the eye, 0). Its box is the one the crosshair picks; a thing
+// without one, its position
+float Session::targetTopOnScreen(int ref)
+{
+	extern float g_worldFovY;
+	const Ref& t = w.refs[ref];
+	float p[3] = { t.pos[0], t.pos[1], t.pos[2] };
+	if (t.hasBox)
+	{
+		p[0] = (t.boxMin[0] + t.boxMax[0]) * 0.5f;
+		p[1] = (t.boxMin[1] + t.boxMax[1]) * 0.5f;
+		p[2] = t.boxMax[2];
+	}
+	const RenderCamera& c = hudCam;
+	float cp = cosf(c.pitch), sp = sinf(c.pitch), cy = cosf(c.yaw), sy = sinf(c.yaw);
+	float f[3] = { sy * cp, cy * cp, sp }, r[3] = { cy, -sy, 0.0f }, u[3] = { -sy * sp, -cy * sp, cp };
+	float d[3] = { p[0] - c.pos[0], p[1] - c.pos[1], p[2] - c.pos[2] };
+	float depth = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
+	if (depth <= 1.0f)
+		return 0.0f;
+	float tanV = tanf(C3D_AngleFromDegrees(g_worldFovY) * 0.5f), tanH = tanV * C3D_AspectRatioTop;
+	float x = 0.5f + 0.5f * (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / (depth * tanH);
+	float y = 0.5f - 0.5f * (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / (depth * tanV);
+	return x < 0.0f || x > 1.0f || y < 0.0f || y > 1.0f ? 0.0f : y * 240.0f;
+}
+
+// The name of what is aimed at floats over it: the box's bottom 20 pixels above its top middle, held inside the
+// screen's top (OpenMW's ToolTips::onFrame for the focus object). Under the crosshair it sat on a foe's chest and arms
+// in a fight (issue 143)
+float Session::targetPopupTop(int ref)
+{
+	float h = targetPopupLines(ref).size() * uiLineHeight(0.55f) + 4;
+	return fmaxf(0.0f, targetTopOnScreen(ref) - h - 20.0f);
+}
+
 void Session::drawTop()
 {
 	const UiInput& in = uiIn();
@@ -135,11 +171,11 @@ void Session::drawTop()
 		float lh = uiLineHeight(0.55f), tw = 0.0f;
 		for (auto& l : lines)
 			tw = fmaxf(tw, uiTextWidth(l, 0.55f));
-		float h = lines.size() * lh + 2;
-		uiRect(200 + ax - tw / 2 - 6, 132, tw + 12, h + 2, col::border);
-		uiRect(200 + ax - tw / 2 - 5, 133, tw + 10, h, col::panel);
+		float h = lines.size() * lh + 2, top = targetPopupTop(target);
+		uiRect(200 + ax - tw / 2 - 6, top, tw + 12, h + 2, col::border);
+		uiRect(200 + ax - tw / 2 - 5, top + 1, tw + 10, h, col::panel);
 		for (size_t i = 0; i < lines.size(); i++)
-			uiTextCentered(200 + ax, 134 + i * lh, 0.55f, w.shownOwned(target) ? col::health : col::text, lines[i]);
+			uiTextCentered(200 + ax, top + 2 + i * lh, 0.55f, w.shownOwned(target) ? col::health : col::text, lines[i]);
 	}
 	// Notices, each wrapped to the screen's width ("Release Identification has been removed from your inventory."
 	// ran off it)

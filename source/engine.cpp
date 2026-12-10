@@ -810,6 +810,7 @@ bool Engine::frame()
 		// The crosshair and the label of what it's on sit at the depth of what it points at (drawn
 		// flat, they doubled while the eyes looked at the target): its stereo offset, less the HUD's
 		session->aimShift = 0.0f;
+		session->hudCam = cam;
 		session->hudEye = eye;
 		session->hudEyes = stereoOn ? 2 : 1;
 		if (stereoOn && loaded)

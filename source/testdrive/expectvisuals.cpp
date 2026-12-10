@@ -42,6 +42,19 @@ std::optional<bool> numberOfVisuals(Session& s, const std::string& what, const s
 		}
 		return true;
 	}
+	// where the crosshair name's box starts on the top screen, and the room between its bottom and the top of what is
+	// aimed at (negative: the box covers it); -1000 with nothing aimed at
+	if (what == "popuptop" || what == "popupclear")
+	{
+		v = -1000.0f;
+		if (s.target >= 0)
+		{
+			float top = s.targetPopupTop(s.target);
+			float bottom = top + s.targetPopupLines(s.target).size() * uiLineHeight(0.55f) + 4;
+			v = what == "popuptop" ? top : s.targetTopOnScreen(s.target) - bottom;
+		}
+		return true;
+	}
 	// what the bottom prompt offers: 1 "A: ..." (A does something to what is aimed at), 0 its name alone, -1 nothing aimed at
 	if (what == "promptoffers")
 	{

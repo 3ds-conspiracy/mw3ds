@@ -1,0 +1,24 @@
+# start: Seyda Neen
+# The name of what the crosshair is on floats just over its top, as OpenMW places it (World::update hands the top middle
+# of the thing's box through the view to ToolTips, which sets the box's bottom 20 pixels above it, never above the
+# screen's top). It sat fixed under the crosshair, over a foe's chest and arms in a fight (issue 143)
+3 0 0 0 0 MSG
+0.3 0 0 0 0 SEED:1+GOD+HOUR:12
+30 0 0 0 0 WALKTO:vodunius%nuccius
+0.5 0 0 0 0 FACE:vodunius%nuccius
+0.5 0 0 0
+# close by, his head near the screen's top: the box is held at the top, not under the crosshair
+0.3 0 0 0 0 EXPECT:target:eq:1+EXPECT:popuptop:eq:0
+0.3 0 0 0 0 SHOT
+# a step back: the box's bottom 20 pixels over his head
+0.25 0 -1 0
+0.5 0 0 0 0 FACE:vodunius%nuccius
+0.5 0 0 0
+0.3 0 0 0 0 EXPECT:target:eq:1+EXPECT:popupclear:ge:19+EXPECT:popupclear:le:21+EXPECT:popuptop:gt:0
+0.3 0 0 0 0 SHOT
+# in a fight: over him, clear of the crosshair
+0.3 0 0 0 0 HOSTILE:vodunius%nuccius
+2 0 0 0
+0.5 0 0 0 0 FACE:vodunius%nuccius
+0.3 0 0 0 0 EXPECT:target:eq:1+EXPECT:popuptop:lt:90
+0.3 0 0 0 0 SHOT
