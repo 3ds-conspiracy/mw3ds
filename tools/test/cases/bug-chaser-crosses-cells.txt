@@ -1,0 +1,18 @@
+# A cliff racer chasing the player keeps chasing after both have gone two cells on from where it was placed. It stayed
+# tied to its own cell: when that cell unloaded behind the player, the racer a few hundred units off dropped out of the
+# fight and out of sight (OpenMW moves an actor into the cell it goes into)
+0.3 0 0 0 0 SEED:7+HOUR:12+SETWEATHER:0+GOD:2+HEALTHMAX:3000+FILL
+0.3 0 0 0 0 TP:24514:12027:2360:0
+2 0 0 0
+4 0 0 0
+0.1 0 0 0 0 EXPECT:racers:ge:1
+0.3 0 0 0 0 GIVE:p_levitation_e:8
+0.3 0 0 0 0 GIVE:p_fortify_speed_e:2
+0.3 0 0 0 0 USE:p_fortify_speed_e
+0.3 0 0 0 0 USE:p_levitation_e
+0.3 0 0 0 0 USE:p_levitation_e
+0.3 0 0 0 0 USE:p_levitation_e
+60 0 0 0 0 FLYTO:@24514,25300,3400:3400
+4 0 0 0
+0.1 0 0 0 0 EXPECT:playery:ge:24800
+0.1 0 0 0 0 EXPECT:racers:ge:1

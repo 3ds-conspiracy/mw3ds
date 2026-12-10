@@ -716,12 +716,38 @@ static void startStreamJob(World& w, int index)
 	w.streamJob = j;
 }
 
+// One fighting the player who has gone out of this exterior cell into a loaded one goes on in that cell (OpenMW moves an
+// actor into the cell it goes into, World::moveObject). Tied to the cell it was placed in, a cliff racer chasing the
+// player two cells on dropped out of the fight and out of sight when that cell unloaded behind them. Only fighters:
+// people placed a little over their cell's edge stay where the data lists them
+static bool goOnInLoadedCell(World& w, int i, int index)
+{
+	Ref& r = w.refs[i];
+	if (r.actor < 0 || r.dead || r.ai != AI_COMBAT || r.duelFoe >= 0 || w.cells[index].interior)
+		return false;
+	int c = w.gridCell((int)floorf(r.pos[0] / 8192.0f), (int)floorf(r.pos[1] / 8192.0f));
+	if (c < 0 || c == index || !w.cells[c].live)
+		return false;
+	float pos[3] = { r.pos[0], r.pos[1], r.pos[2] };
+	w.relocate(i, c, pos, r.rot[2]);
+	return true;
+}
+
 static void unloadLevelCell(World& w, int index)
 {
 	MARK("unloadLevelCell");
 	LevelCell& lc = w.cells[index];
 	if (!lc.live)
 		return;
+	for (int i = lc.refBase; i < lc.refBase + lc.refCount; i++)
+		if (w.refs[i].at < 0)
+			goOnInLoadedCell(w, i, index);
+	std::vector<int> movedHere;
+	for (int i : w.spawned)
+		if (w.placeOf(i) == index)
+			movedHere.push_back(i);
+	for (int i : movedHere)
+		goOnInLoadedCell(w, i, index);
 	// The index buffers holding hidden references go away with the geometry
 	for (int i = lc.refBase; i < lc.refBase + lc.refCount; i++)
 	{

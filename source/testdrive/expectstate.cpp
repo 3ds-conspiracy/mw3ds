@@ -208,6 +208,29 @@ std::optional<bool> numberOfState(Session& s, const std::string& what, const std
 	}
 	else if (what == "footrepeat") v = (float)s.stepRepeats;         // footsteps on the same foot twice in a row
 	else if (what == "enemiesnear") v = s.enemiesNear() ? 1.0f : 0.0f;   // rest refused: enemies about
+	else if (what == "racers")      // living cliff racers fighting the player, wherever they are in the loaded cells
+	{
+		int n = 0, alive = 0;
+		float nearest = 1e9f;
+		w.forLoadedRefs([&](int i) {
+			const Ref& r = w.refs[i];
+			if (r.dead || strstr(r.idLower.c_str(), "cliff racer") == nullptr)
+				return;
+			alive++;
+			n += r.ai == AI_COMBAT;
+			float d = w.distanceToPlayer(i);
+			nearest = fminf(nearest, d);
+		});
+		std::string far;
+		for (size_t i = 0; i < w.refs.size(); i++)
+		{
+			const Ref& r = w.refs[i];
+			if (!r.dead && r.ai == AI_COMBAT && strstr(r.idLower.c_str(), "cliff racer") != nullptr)
+				far += " " + std::to_string((int)w.distanceToPlayer((int)i));
+		}
+		logf("racers: %d chasing, %d alive in the loaded cells, nearest %.0f away, at %.2f s; all fighting:%s", n, alive, nearest, w.time, far.c_str());
+		v = (float)n;
+	}
 	else if (what == "werewolfkills") v = (float)w.stats.werewolfKills;   // people killed since the change (GetWerewolfKills)
 	else if (what == "werewolf") v = w.stats.werewolf ? 1.0f : 0.0f;     // the player is in wolf form
 	else if (what == "watervolume") v = s.waterVolume;                // the near-water sound's volume (0..1, OpenMW's rule)
