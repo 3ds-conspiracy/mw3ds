@@ -1,4 +1,5 @@
 #include "platform/console.hpp"
+#include <cstdlib>
 
 ConsoleProfile g_profile;
 bool g_sysCoreThreads = false;
@@ -56,6 +57,14 @@ void consoleProfileInit(bool new3ds, size_t heapBytes)
 		p.cmdBufScale = 2;           // 1.5 MB of linear memory back: a busy town peaked at 18% of 1 MB (a second eye draws only
 		                             // while it fits: Session::stereoTarget)
 		p.goldenEyeAtStart = true;
+	}
+	// MW3DS_VIDEO_FULLANIM (PC recordings only, never set on a console): every actor posed and re-skinned every frame,
+	// so a filmed crowd moves smoothly instead of at the budget's 15 a second
+	if (getenv("MW3DS_VIDEO_FULLANIM"))
+	{
+		p.skinEvery[0] = p.skinEvery[1] = p.skinEvery[2] = 1;
+		p.poseHz[0] = p.poseHz[1] = p.poseHz[2] = 60.0f;
+		p.poseFull = 64;
 	}
 	p.smallHeap = heapBytes < (64u << 20);
 	p.refBudget = p.smallHeap ? 5000 : 20000;

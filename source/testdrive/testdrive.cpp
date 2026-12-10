@@ -941,7 +941,7 @@ bool TestDriver::update(Session& s, PlayerInput& in, u32& down, float dt)
 	}
 	if (kind == KILL)
 	{
-		p.pitch = 0.0f;
+		p.pitch = s.killPitch * 0.017453293f;
 		// v2 kit: at the kit's speed we reach it before it comes to us, often above or below the eye: the blow aimed at its
 		// middle (a level one passed over a crouching rat or under one on a ledge)
 		if (s.kitV2())

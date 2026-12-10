@@ -9,6 +9,7 @@ struct TestState
 	int testKit = 0;              // ENHANCEV2: the v2 test kit (2); the driver's v2 behaviours read kitV2()
 	bool restAutosave = false;    // RESTAUTOSAVE: rest and wait make their autosave in this run too (a test run leaves it out)
 	float landClip = -1.0f;       // LANDWATCH: the furthest the feet have been under the land since (-1: not watching)
+	float killPitch = 0.0f;       // KILLPITCH:<degrees>: KILL looks that far down (+ up) instead of level, as a filmed fight keeps a rat in view
 	struct Watch
 	{
 		float x = 0, y = 0, still = 0; bool told = false;

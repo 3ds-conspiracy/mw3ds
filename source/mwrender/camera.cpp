@@ -91,20 +91,23 @@ void Session::viewCamera(RenderCamera& cam)
 		return;
 	const Player& p = w.player;
 	bool orbit = orbiting && !previewFace && !(playerDead && deathView);
-	const float yaw = p.yaw + (previewFace ? previewSpin : orbit ? orbitYaw : 0.0f);
+	bool film = filmOn && !orbit && !previewFace && !(playerDead && deathView);
+	const float yaw = p.yaw + (previewFace ? previewSpin : orbit ? orbitYaw : film ? filmYaw : 0.0f);
 	float fx = sinf(yaw), fy = cosf(yaw);
 	float head[3] = { p.feet[0], p.feet[1], p.feet[2] + (previewFace ? 118.0f : 120.0f) };
-	float want = previewFace ? 70.0f : thirdZoom;
+	float want = previewFace ? 70.0f : film && filmDist > 0.0f ? filmDist : thirdZoom;
 	float dir = previewFace ? 1.0f : -1.0f;       // the preview stands in front, facing back
 	// (dead: from behind and above, looking down at the body where it fell. The face preview is level with the face,
 	// whatever way the player looked when it opened: looking up, it sat under the chin, aimed level at the chest)
-	const float pitch = playerDead && deathView ? -0.6f : previewFace ? 0.0f : orbit ? orbitPitch : p.pitch;
+	const float pitch = playerDead && deathView ? -0.6f : previewFace ? 0.0f : orbit ? orbitPitch : film ? filmPitch : p.pitch;
 	float cp = cosf(pitch), sp = sinf(pitch);
 	float to[3] = { head[0] + dir * fx * cp * want, head[1] + dir * fy * cp * want, head[2] - sp * want };
-	// walls between the head and the camera pull it in
+	// walls between the head and the camera pull it in (not a filmed wide shot set far back: it stays where it was put)
 	float best = 1.0f;
 	for (LoadedCell* l : w.loaded)
 	{
+		if (film && filmDist > 0.0f)
+			break;
 		float t;
 		if (collisionRaycast(l->cell.collision, head, to, &t) && t < best)
 			best = t;
@@ -120,7 +123,7 @@ void Session::viewCamera(RenderCamera& cam)
 	}
 	else if (playerDead && deathView)
 		cam.pitch = pitch;
-	else if (orbit)
+	else if (orbit || film)
 	{
 		cam.yaw = yaw;
 		cam.pitch = pitch;

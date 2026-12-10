@@ -315,7 +315,9 @@ bool TestDriver::updateFly(Session& s, PlayerInput& in, float dt)
 			if (e.effect == 10)
 				left = fmaxf(left, e.remaining);
 		float need = (dist + fmaxf(0.0f, cruise - p.feet[2]) + fmaxf(0.0f, cruise - goal[2])) / fmaxf(1.0f, p.flySpeed);
-		if (need > left && !flyItem)
+		// (levitating with no timed effect on: a worn constant-effect enchantment, which never runs out)
+		bool worn = left <= 0.0f && p.levitate > 0.0f;
+		if (need > left && !flyItem && !worn)
 		{
 			char why[120];
 			snprintf(why, sizeof(why), "levitation runs out first (%.0f s left, the flight takes %.0f s)", left, need);

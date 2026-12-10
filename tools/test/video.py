@@ -75,7 +75,9 @@ def main():
         args = [ffmpeg, "-y", "-loglevel", "error", "-i", str(silent)]
         if a.frames:
             first = int(a.frames.split("-")[0] or 0)
-            args += ["-ss", "%.3f" % (first / 30.0)]
+            # (the mixer writes a whole 32768 / 30 = 1092 samples a frame, a little under 1/30 s: seek by
+            # samples, or the sound runs ahead of a late range by 0.27 samples a frame, 3 s at frame 380000)
+            args += ["-ss", "%.3f" % (first * (32768 // 30) / 32768.0)]
         args += ["-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-shortest", str(mp4)]
         subprocess.run(args, check=True)
         silent.unlink()

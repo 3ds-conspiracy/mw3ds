@@ -144,6 +144,12 @@ std::optional<bool> opsWorld(Session& s, const std::vector<std::string>& a)
 		w.stats.race = lower(spaced(a[1]));
 		return true;
 	}
+	// PCHEAD:<body part id> / PCHAIR:<body part id>: the player's face and hair, as chosen at character creation
+	if ((verb == "PCHEAD" || verb == "PCHAIR") && a.size() >= 2)
+	{
+		(verb == "PCHEAD" ? w.stats.head : w.stats.hair) = lower(a[1]);
+		return true;
+	}
 	// SETRACE:<race id>: as PCRACE (a Khajiit tries the helmet)
 	if (verb == "SETRACE" && a.size() >= 2)
 	{
@@ -302,13 +308,22 @@ std::optional<bool> opsWorld(Session& s, const std::vector<std::string>& a)
 		else if (verb == "GETURN") g_geTurnSpeed = std::max(kGeTurnMinPct, std::min(kGeTurnMaxPct, atoi(a[1].c_str())));
 		else if (verb == "GEAIM") g_lookSpeed = pct;      // (the GoldenEye aim looks at the look speed)
 		else if (verb == "INVERTY") g_invertY = a[1] == "on";
+		else if (verb == "LOOKAHEAD") g_geLookAhead = a[1] == "on";
 		else g_subtitles = a[1] != "off";
 		s.saveSettings();
 		logf("test: %s %s", verb.c_str(), a[1].c_str());
 		return true;
 	}
+	// HITNUMBERS:on|off: Options > Hit numbers (the "Miss (n%)" and damage numbers over the crosshair), saved as the
+	// screen saves it
+	if (verb == "HITNUMBERS" && a.size() >= 2)
+	{
+		s.hitIndicators = a[1] == "on";
+		s.saveSettings();
+		logf("test: hit numbers %s", s.hitIndicators ? "on" : "off");
+		return true;
+	}
 	// DEPTH16:on|off: the top screen's 16-bit depth buffer in 2D too (Engine::createTopTargets takes it in 3D only): shots
-		else if (verb == "LOOKAHEAD") g_geLookAhead = a[1] == "on";
 	// of far surfaces fighting, in the emulator
 	if (verb == "DEPTH16" && a.size() >= 2)
 	{

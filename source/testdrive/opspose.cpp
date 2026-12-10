@@ -149,6 +149,24 @@ std::optional<bool> opsPose(Session& s, const std::vector<std::string>& a)
 		return true;
 	}
 	// POV:first|third: the view, as SELECT toggles it (side-by-side shots seen from elsewhere want the player's body)
+	// ZOOM:<units>: the third-person camera that far back (as zooming with the stick does, within its limits), so a
+	// filmed crowd round the player is in view
+	// FILMCAM:<yaw>:<pitch> (degrees): the third-person camera turned that far round the player (180: in front, looking
+	// back at them) at that pitch, the player still walking; FILMCAM:<yaw>:<pitch>:<units> also sets it that far back,
+	// past the stick's zoom limit, for a wide shot of a crowd; FILMCAM:off ends it
+	if (verb == "FILMCAM" && a.size() >= 2)
+	{
+		s.filmOn = a[1] != "off";
+		s.filmYaw = (float)atof(a[1].c_str()) * 0.017453293f;
+		s.filmPitch = a.size() >= 3 ? (float)atof(a[2].c_str()) * 0.017453293f : 0.0f;
+		s.filmDist = a.size() >= 4 ? fmaxf(80.0f, fminf(4000.0f, (float)atof(a[3].c_str()))) : 0.0f;
+		return true;
+	}
+	if (verb == "ZOOM" && a.size() >= 2)
+	{
+		s.thirdZoom = fmaxf(80.0f, fminf(1200.0f, (float)atof(a[1].c_str())));
+		return true;
+	}
 	if (verb == "POV" && a.size() >= 2)
 	{
 		bool third = a[1] == "third";
@@ -242,6 +260,13 @@ std::optional<bool> opsPose(Session& s, const std::vector<std::string>& a)
 	if (verb == "PITCH" && a.size() >= 2)
 	{
 		w.player.pitch = (float)atof(a[1].c_str()) * 0.017453293f;
+		return true;
+	}
+	// KILLPITCH:<degrees>: KILL looks that far down (-) or up instead of level from here (0: level again), so a
+	// filmed fight keeps a small foe in view below the crosshair's name tag
+	if (verb == "KILLPITCH" && a.size() >= 2)
+	{
+		s.killPitch = (float)atof(a[1].c_str());
 		return true;
 	}
 	// FACE:@x,y: turn to look at that spot (level), as the stick would

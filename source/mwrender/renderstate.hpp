@@ -17,6 +17,10 @@ struct RenderState
 	// hold began in first person, which comes back on release. thirdZoom: the third-person distance, zoomed while held
 	float povHold = -1.0f, orbitYaw = 0.0f, orbitPitch = 0.0f, thirdZoom = 220.0f;
 	bool orbiting = false, orbitFromFirst = false;
+	// FILMCAM (tests that film): the third-person camera kept filmYaw round the player at filmPitch while they go on
+	// walking (an orbit holds the player still)
+	bool filmOn = false;
+	float filmYaw = 0.0f, filmPitch = 0.0f, filmDist = 0.0f;   // filmDist 0: thirdZoom
 	// Weather outdoors: its ambient loop (rain, ash storm), thunder, and the rain / ash in the world round the eye
 	int weatherChannel = -1;
 	std::string weatherSound;

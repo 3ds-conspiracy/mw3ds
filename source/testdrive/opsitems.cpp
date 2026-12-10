@@ -49,7 +49,7 @@ std::optional<bool> opsItems(Session& s, const std::vector<std::string>& a)
 		s.list.selected = (int)(at - known.begin());
 		return true;
 	}
-	// MAKEITEM:<base item>:<id>[:use|constant|once][:charge]: the effects ADDEFFECT put together become an enchantment on a
+	// MAKEITEM:<base item>:<id>[:use|constant|once|strike][:charge]: the effects ADDEFFECT put together become an enchantment on a
 	// copy of the base item, carried (CAST:item:<id> casts it). Enchantment effects are never dispelled; "use" ones are
 	// active effects (a Fortify goes past 100), "constant" ones count as abilities while worn (capped at 100)
 	// DROPAIM:<item>[:<count>|all]: the inventory's Drop, as the player does it (Session::dropFromInventory); "brewed" is
@@ -81,7 +81,7 @@ std::optional<bool> opsItems(Session& s, const std::vector<std::string>& a)
 		if (s.makeEffects.empty())
 			return fail("no effects (ADDEFFECT first)");
 		std::string kind = a.size() >= 4 ? lower(a[3]) : "use";
-		int type = kind == "constant" ? ENCH_CONSTANT : kind == "once" ? ENCH_ONCE : ENCH_USE;
+		int type = kind == "constant" ? ENCH_CONSTANT : kind == "once" ? ENCH_ONCE : kind == "strike" ? ENCH_STRIKE : ENCH_USE;
 		if (!makeTestItem(s, a[1], a[2], type, a.size() >= 5 ? atoi(a[4].c_str()) : 999999, s.makeEffects))
 			return fail("no item " + a[1]);
 		s.makeEffects.clear();
@@ -316,6 +316,17 @@ std::optional<bool> opsItems(Session& s, const std::vector<std::string>& a)
 		if (!w.game.object(id))
 			return fail("no item " + a[2]);
 		w.refAddItem(w.refs[ri], id, a.size() >= 4 ? atoi(a[3].c_str()) : 1);
+		return true;
+	}
+	// REFGEAR:<id>: that actor picks its weapon, shield and armour again from what it carries, as it does on loading
+	// (after REFADDITEM gives it a weapon: a filmed fight's club)
+	if (verb == "REFGEAR" && a.size() >= 2)
+	{
+		int ri = findRef(s, a[1]);
+		if (ri < 0)
+			return fail(a[1] + " not loaded");
+		actorAutoEquip(w.game, w.refs[ri]);
+		logf("test: %s wields %s", a[1].c_str(), w.refs[ri].weapon.empty() ? "nothing" : w.refs[ri].weapon.str().c_str());
 		return true;
 	}
 	if (verb == "TRUNCSAVE" && a.size() >= 3)
