@@ -54,9 +54,13 @@ void goldenEyeInput(GoldenEyeState& ge, PlayerInput& in, float padX, float padY,
 	if (held & KEY_A)
 		aHeld += dt;
 	bool aiming = held & (KEY_A | KEY_ZL | KEY_ZR);   // (A from the press on: a quick let-go activates instead)
-	in.activate = (up & KEY_A) && aHeld < kTap;
+	// (a menu takes its A as it goes down: the same A let go must not activate what is in front, a shrine answered
+	// opening its blessings again)
+	if ((down & KEY_A) && g_menuForInput)
+		ge.aInMenu = true;
+	in.activate = (up & KEY_A) && aHeld < kTap && !ge.aInMenu;
 	if (!(held & KEY_A))
-		aHeld = 0.0f;
+		aHeld = 0.0f, ge.aInMenu = false;
 	in.readyToggle = down & KEY_X;
 	in.moveX = in.moveY = 0.0f;
 	// (Controls > Look: the pad's turn while walking, its look while aiming and the D-pad's look up and down)
@@ -155,9 +159,11 @@ void classicInput(ClassicState& st, PlayerInput& in, float padX, float padY, u32
 	const float kTap = 0.25f;
 	if (held & KEY_A)
 		st.aHeld += dt;
-	in.activate = (up & KEY_A) && st.aHeld < kTap;
+	if ((down & KEY_A) && g_menuForInput)
+		st.aInMenu = true;              // (the A that answered a menu: as goldenEyeInput)
+	in.activate = (up & KEY_A) && st.aHeld < kTap && !st.aInMenu;
 	if (!(held & KEY_A))
-		st.aHeld = 0.0f;
+		st.aHeld = 0.0f, st.aInMenu = false;
 	float turn = g_geTurnSpeed / 100.0f, aim = g_lookSpeed / 100.0f;
 	in.moveX = in.moveY = 0.0f;
 	if (held & KEY_A)

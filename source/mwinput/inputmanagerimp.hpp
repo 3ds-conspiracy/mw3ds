@@ -23,6 +23,7 @@ static const int kTapSlop = 12;
 struct GoldenEyeState
 {
 	float aHeld = 0.0f;               // seconds A has been held
+	bool aInMenu = false;             // this A went down in a menu (it answered a box): letting it go activates nothing
 	bool sneakOn = false;
 };
 
@@ -35,6 +36,7 @@ struct ClassicState
 	bool xChord = false, yChord = false;   // a trigger was pressed while X / Y was held: letting it go readies nothing
 	bool rBlocked = false;                 // R went down under X or Y: no blow until it is let go
 	float aHeld = 0.0f;                    // an Old 3DS's pad: seconds A has been held (a tap activates, a hold aims)
+	bool aInMenu = false;                  // ... this A went down in a menu: letting it go activates nothing
 	bool sneakOn = false;                  // ... and its B: sneaking on / off
 };
 extern int g_testClassicPad;

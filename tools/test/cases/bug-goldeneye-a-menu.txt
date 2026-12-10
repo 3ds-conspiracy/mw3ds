@@ -1,0 +1,29 @@
+# start: Seyda Neen
+# GoldenEye (and Classic on an Old 3DS's pad): a tap of A activates when A is let go, but a message box takes its
+# button when A goes down. The A that answered a shrine's blessing box went on, as it came up, to activate the shrine
+# again: the box came straight back. Now an A that went down in a menu activates nothing as it is let go. Fargoth in
+# front of the player: answering a box with A leaves no conversation behind; a tap of A afterwards still talks to him
+3 0 0 0 0 MSG
+0.3 0 0 0 0 SEED:1+GOD:2
+90 0 0 0 0 WALKTO:fargoth
+0.3 0 0 0 0 FACE:fargoth+CONTROLS:goldeneye
+0.3 0 0 0 0 MSGBOX:Pray_at_the_shrine?:Yes:No
+0.1 0 0 0 0 EXPECT:message:Pray_at_the_shrine
+0.1 0 0 0 0 A
+1.5 0 0 0
+0.1 0 0 0 0 EXPECT:nomessage:Pray_at_the_shrine+EXPECT:screen:none
+0.1 0 0 0 0 A
+1.5 0 0 0
+0.1 0 0 0 0 EXPECT:screen:dialogue
+0.3 0 0 0 0 B
+1 0 0 0
+# The same on the Classic layout with an Old 3DS's pad
+0.3 0 0 0 0 FACE:fargoth+CONTROLS:classicold
+0.3 0 0 0 0 MSGBOX:Pray_at_the_shrine?:Yes:No
+0.1 0 0 0 0 EXPECT:message:Pray_at_the_shrine
+0.1 0 0 0 0 A
+1.5 0 0 0
+0.1 0 0 0 0 EXPECT:nomessage:Pray_at_the_shrine+EXPECT:screen:none
+0.1 0 0 0 0 A
+1.5 0 0 0
+0.1 0 0 0 0 EXPECT:screen:dialogue
