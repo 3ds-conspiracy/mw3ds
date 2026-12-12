@@ -432,7 +432,15 @@ _W = {}
 
 
 def _free_mb():
-    """Free physical memory in MB (Windows; None elsewhere)."""
+    """Free physical memory in MB (Windows and Linux; None elsewhere)."""
+    if os.name != "nt":
+        try:
+            for line in Path("/proc/meminfo").read_text().splitlines():
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) // 1024
+        except Exception:
+            pass
+        return None
     try:
         import ctypes
 
@@ -448,15 +456,25 @@ def _free_mb():
         return None
 
 
+# A worker's caches (parsed models, actor libraries, the textures asked for) only grow: one measured 0.75 GB after
+# loading and 1.5 GB after 120 cells, 1.9 GB after 350. So each worker is replaced after WORKER_CHUNKS chunks of
+# cells (the new one loads the ESM again, a few seconds), and the workers are counted at WORKER_MB each, with the
+# main process's share and some room for the rest of the PC kept free. Counted at 1.5 GB with no end to the growth,
+# a PC with many threads ran out of memory (issue 145).
+WORKER_CHUNKS = 50
+WORKER_MB = 2000
+KEEP_FREE_MB = 4000
+
+
 def default_jobs():
-    """As many workers as the threads allow (two left over), and the free memory: about 1.5 GB each."""
+    """As many workers as the threads allow (two left over), and the free memory: WORKER_MB each."""
     env = os.environ.get("MW3DS_CONVERT_JOBS")
     if env:
         return max(1, int(env))
     n = max(1, (os.cpu_count() or 2) - 2)
     free = _free_mb()
     if free is not None:
-        n = min(n, max(1, (free - 1500) // 1500))
+        n = min(n, max(1, (free - KEEP_FREE_MB) // WORKER_MB))
     return n
 
 
@@ -503,7 +521,8 @@ def parallel_cells(items, jobs, max_tex, bounds, walk, weather_name):
     t = time.time()
     print(f"cells on {jobs} processes: {len(items)} (the cache takes them; the main pass follows)", flush=True)
     ok = 0
-    with multiprocessing.Pool(jobs, initializer=_worker_init, initargs=(max_tex, bounds, walk, weather_name)) as pool:
+    with multiprocessing.Pool(jobs, initializer=_worker_init, initargs=(max_tex, bounds, walk, weather_name),
+                              maxtasksperchild=WORKER_CHUNKS) as pool:
         for k, r in enumerate(pool.imap_unordered(_worker_cell, items, chunksize=2)):
             ok += bool(r)
             if (k + 1) % 200 == 0:
