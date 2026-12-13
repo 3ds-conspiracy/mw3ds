@@ -13,6 +13,8 @@ Prints one line per check (--real and --mirror: the mismatches, up to 20) and "R
 failed)"; exit status 1 on a failure.
 """
 import argparse
+import contextlib
+import io
 import json
 import os
 import re
@@ -122,6 +124,32 @@ def made_up():
     check("textures\\tx_overlay.dds" in names and "meshes\\were_morph.nif" in names,
           "names: the overlay's files by game name")
     check("textures\\tx_bsa.dds" in names, "names: the BSA's files")
+    twins(mwfiles, tmp)
+
+
+def twins(mwfiles, tmp):
+    """Two files one game name finds (issue #139): the report names both, the one used and the one left out. Names
+    that differ only in Unicode composition stand side by side on every file system; names that differ only in case
+    where the file system tells case apart (Linux)."""
+    root = tmp / "Twins"
+    made = [root / "Meshes" / "Caf\u00e9.nif", root / "Meshes" / "Cafe\u0301.nif"]
+    probe = root / "Probe"
+    probe.mkdir(parents=True)
+    if not (root / "probe").exists():
+        made += [root / "Textures" / "TX_Twin.dds", root / "textures" / "tx_twin.dds"]
+    for p in made:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"twin")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        loose = mwfiles.LooseFiles(root)
+    text = out.getvalue()
+    pairs = len(made) // 2
+    check(f"{pairs} files share a name" in text, f"twins: the count ({pairs})")
+    for p in made:
+        rel = os.path.relpath(p, root)
+        check(rel in text, f"twins: {rel!r} named in the report")
+    check(len(loose.files) == pairs, f"twins: one file per name ({pairs}, got {len(loose.files)})")
 
 
 def query_names(mwfiles, roots):
