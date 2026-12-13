@@ -342,6 +342,13 @@ struct World
 	// The light from the side outdoors (shaders/cell.v.pica sideLight): rgb the sun's colour now on a wall facing it, w +1 when it
 	// comes from the east, -1 from the west; zeros indoors
 	void sunSide(float out[4]) const;
+	float sunOrbit() const;           // 1 at sunrise in the east, 0 overhead, -1 in the west (OpenMW's light orbit)
+	// Where the sun stands now and how hard it glares, for the water's sun road (mwrender/water.cpp). dir: a unit
+	// vector from the world towards it, rgb: its colour this hour, glare: 0 (none to be seen) to 1
+	void sunLook(float dir[3], float rgb[3], float& glare) const;
+	// For the water: the light on its own body this hour (the converter's baked sum, worked out live) and the sky's
+	// own colour, which is what the surface mirrors
+	void waterLook(float body[3], float sky[3]) const;
 	// Places `count` of an id `dist` in front of (dir 0), behind (1), left of (2) or right of (3) a spot
 	void placeAt(const std::string& id, int count, float dist, int dir, const float base[3], float yaw);
 	// PlaceItem / PlaceItemCell: a new object of that id at that spot (cell -1: where the spot is); a person or

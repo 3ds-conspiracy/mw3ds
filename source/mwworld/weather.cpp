@@ -427,6 +427,20 @@ void World::daylight(float land[3], float sky[3], float fog[3]) const
 	}
 }
 
+// How far along its east-west run the light is now (OpenMW's WeatherManager::update): 1 at sunrise in the east, 0
+// overhead, -1 in the west as night starts, and back the same way through the night
+float World::sunOrbit() const
+{
+	const WeatherClock& wc = game.weatherClock;
+	float h = fmodf(gameHour, 24.0f), nightStart = wc.sunset + wc.sunsetDur;
+	if (h < wc.sunrise)
+		h += 24.0f;
+	if (nightStart < wc.sunrise)
+		nightStart += 24.0f;
+	float day = fmaxf(0.1f, nightStart - wc.sunrise), night = fmaxf(0.1f, 24.0f - day);
+	return h < nightStart ? 1.0f - 2.0f * (h - wc.sunrise) / day : 2.0f * (h - nightStart) / night - 1.0f;
+}
+
 // OpenMW's WeatherManager::update: the light runs east to west along (400 x orbit, -75, 100), orbit 1 at sunrise to
 // -1 at night's start, and through the night back from the west (-1) to the east (1), in the weather's sun colour of
 // the hour (its night colour by night). The cells bake its noon place (overhead, to the south); this is its east-west
@@ -436,16 +450,56 @@ void World::sunSide(float out[4]) const
 	out[0] = out[1] = out[2] = out[3] = 0.0f;
 	if (!game.hasWeather || current < 0 || !cells[current].underSky())
 		return;
-	const WeatherClock& wc = game.weatherClock;
-	float h = fmodf(gameHour, 24.0f), nightStart = wc.sunset + wc.sunsetDur;
-	if (h < wc.sunrise)
-		h += 24.0f;
-	if (nightStart < wc.sunrise)
-		nightStart += 24.0f;
-	float day = fmaxf(0.1f, nightStart - wc.sunrise), night = fmaxf(0.1f, 24.0f - day);
-	float orbit = h < nightStart ? 1.0f - 2.0f * (h - wc.sunrise) / day : 2.0f * (h - nightStart) / night - 1.0f;
+	float orbit = sunOrbit();
 	float k = 400.0f * fabsf(orbit) / sqrtf(160000.0f * orbit * orbit + 75.0f * 75.0f + 100.0f * 100.0f);
 	for (int c = 0; c < 3; c++)
 		out[c] = weatherColour(3, c) * k;
 	out[3] = orbit > 0.0f ? 1.0f : orbit < 0.0f ? -1.0f : 0.0f;
+}
+
+// Where the sun stands and how hard it glares, for the water's sun road. The same light as sunSide, kept whole: a unit
+// vector along (400 x orbit, -75, 100), so the sun sits to the south and runs from about 14 degrees up at sunrise to
+// 53 at noon. Nothing once the sun is down: the moons leave no road.
+//
+// What carries the road is the weather's sunVisibility, OpenMW's own cloud cover (0 in an ash storm or under heavy
+// cloud, 1 in clear sun). glareFade only shapes it, and is held well off 0 at the ends of the day: it measures
+// looking into the sun through the horizon's haze, which is why OpenMW has it near nothing at dawn and dusk, while
+// the water's glitter asks only that the sun is up and the sky is clear. Left as OpenMW's, the road was faintest at
+// the hours it is most worth seeing
+void World::sunLook(float dir[3], float rgb[3], float& glare) const
+{
+	dir[0] = dir[1] = 0.0f;
+	dir[2] = 1.0f;
+	rgb[0] = rgb[1] = rgb[2] = 0.0f;
+	glare = 0.0f;
+	if (!game.hasWeather || current < 0 || !cells[current].underSky() || !sunOn())
+		return;
+	float orbit = sunOrbit(), v[3] = { 400.0f * orbit, -75.0f, 100.0f };
+	float len = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+	for (int c = 0; c < 3; c++)
+	{
+		dir[c] = v[c] / len;
+		rgb[c] = weatherColour(3, c);
+	}
+	glare = fmaxf(0.0f, fminf(1.0f, sunVisibility() * (0.4f + 0.6f * glareFade())));
+}
+
+// The light on the water's own body, for this weather and hour. The converter writes the same sum into the water
+// quads' colour (tools/convert/convert_cell.py water_shapes: ambient x 0.6 + sun x 0.45), but under one weather, and
+// the surface then rode on the land's light of the hour to follow the rest. That came out within a rounding error of
+// this (side by side build/sidebyside/water, round 7 against round 8: no shot moved by more than 0.009), so this is
+// not a change to the look. It is worked out here so that the sea's colour is the sea's own: it no longer depends on
+// which weather the data happened to be converted under, nor on the land's lighting curve
+// `sky` is the sky's own colour this hour, which is what the water mirrors looking down at it from close by; the fog
+// colour the engine already has is the horizon's haze, which is what it mirrors far off. The two are not the same
+// colour: at a clear noon Morrowind's sky is 117, 141, 164 and its fog 206, 227, 255, so the haze is nearly white and
+// the blue-grey a sea takes from above it is in the sky alone
+void World::waterLook(float body[3], float sky[3]) const
+{
+	bool outside = game.hasWeather && current >= 0 && cells[current].underSky();
+	for (int c = 0; c < 3; c++)
+	{
+		body[c] = outside ? fminf(1.0f, fmaxf(0.0f, weatherColour(2, c) * 0.6f + weatherColour(3, c) * 0.45f)) : 1.0f;
+		sky[c] = outside ? fminf(1.0f, fmaxf(0.0f, weatherColour(0, c))) : 1.0f;
+	}
 }

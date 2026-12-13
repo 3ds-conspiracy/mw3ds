@@ -1258,6 +1258,7 @@ static inline float tevFunc(int f, float a, float b, float c)
 	{
 	case GPU_MODULATE: return a * b;
 	case GPU_ADD: return std::min(1.0f, a + b);
+	case GPU_SUBTRACT: return std::max(0.0f, a - b);
 	case GPU_INTERPOLATE: return a * c + b * (1.0f - c);
 	case GPU_MULTIPLY_ADD: return std::min(1.0f, a * b + c);
 	default: return a;
@@ -1326,6 +1327,8 @@ void C3D_DrawElements(int, int count, int type, const void* indices)
 				V4 s = tevSource(e.srcRgb[i], tex0, tex1, prim, consts[st], prev);
 				if (e.opRgb[i] == GPU_TEVOP_RGB_SRC_ALPHA)
 					rgb[i][0] = rgb[i][1] = rgb[i][2] = s.a;
+				else if (e.opRgb[i] == GPU_TEVOP_RGB_SRC_G)
+					rgb[i][0] = rgb[i][1] = rgb[i][2] = s.g;     // one channel spread over rgb (the water's ripple mask)
 				else
 				{
 					rgb[i][0] = s.r;

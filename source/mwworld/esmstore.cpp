@@ -882,6 +882,13 @@ bool gameLoad(GameData& g, const char* path)
 	g.waterSound = str(cJSON_GetObjectItem(root, "ambient"), "water");
 	if (const cJSON* wf = cJSON_GetObjectItem(root, "water_fps"))
 		g.waterFps = (float)wf->valuedouble;
+	if (const cJSON* wb = cJSON_GetObjectItem(root, "water_black"))
+		if (cJSON_GetArraySize(wb) >= 3)
+			for (int c = 0; c < 3; c++)
+				g.waterBlack[c] = (float)cJSON_GetArrayItem(wb, c)->valuedouble;
+	if (const cJSON* wg = cJSON_GetObjectItem(root, "water_gain"))
+		if (wg->valuedouble > 0.0)
+			g.waterGain = (float)wg->valuedouble;
 	forSection(root, "ref_cells", [&](const cJSON* it0) {
 		const cJSON* c;
 		cJSON_ArrayForEach(c, it0)

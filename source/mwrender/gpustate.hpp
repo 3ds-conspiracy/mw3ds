@@ -60,6 +60,7 @@ struct GpuState
 	// Day and night outdoors (World::daylight): tint on the baked light, the sky's, and the fog colour
 	float land[3] = { 1, 1, 1 }, skyTint[3] = { 1, 1, 1 };
 	u32 dayFog = 0;
+	float dayFogRgb[3] = { 0, 0, 0 };        // ... the same colour kept as it came: what the horizon is, for the water
 	bool daylight = false;
 	bool formatValid = false;                // vertex format / quantization currently bound
 	bool packedBound = false;
@@ -74,6 +75,19 @@ struct GpuState
 	C3D_Tex water[64];                       // the water surface's frames (rendererLoadWaterFrames)
 	int waterCount = 0;
 	float waterFps = 12.0f;
+	// The water's look this frame (mwrender/water.cpp): the colour of the surface's own body, and the crest colour the
+	// sky and the sun add over it. Where the sun is, its colour and its glare drive the road
+	float waterBody[3] = { 1, 1, 1 };
+	float waterSky[3] = { 1, 1, 1 };         // the sky's own colour ...
+	float waterMirror[3] = { 0, 0, 0 };      // ... mixed with the horizon's haze: what the surface mirrors
+	float waterCrest[3] = { 0, 0, 0 };       // and the share of that the surface gives back at any angle
+	float waterBlack[3] = { 0.237f, 0.276f, 0.267f };   // the pictures' trough level (GameData::waterBlack)
+	float waterGain = 4.0f;                             // ... and how far they are spread from it (GameData::waterGain)
+	float sunDir[3] = { 0, 0, 1 }, sunRgb[3] = { 0, 0, 0 };
+	float sunGlare = 0.0f;
+	bool waterPlane = false;                 // the cell the player is in has water, seen from above (rendererSetWaterPlane)
+	float waterPlaneZ = 0.0f;
+	bool waterLightDraw = false;                // ... its ring of light being drawn now, so setBatchState gives it its own stages
 	C3D_Tex caust[32];                       // enchanted items' shimmer frames (rendererLoadCaustics)
 	int caustCount = 0;
 

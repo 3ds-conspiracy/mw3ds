@@ -955,6 +955,9 @@ def main():
     game["school_icons"] = [s.get("ic", -1) for s in schools]
     game["art"] = build_art(arch, DATA_FILES.parent if DATA_FILES.suffix else DATA_FILES, game["birthsigns"])
     game["water_fps"] = game["art"].get("water", {}).get("fps", 12.0)   # (the engine plays art/water/waterNN.t3x at this)
+    # (and spreads them from this level by this much before shading the sea: mwrender/water.cpp)
+    game["water_black"] = game["art"].get("water", {}).get("black", [])
+    game["water_gain"] = game["art"].get("water", {}).get("gain", 0.0)
     game["movies"] = {k: {"file": v["file"], "sound": v["sound"]}
                       for k, v in build_movies(DATA_FILES.parent if DATA_FILES.suffix else DATA_FILES).items()}
     print(f"  art: {len(game['art']['splash'])} loading screens, {len(game['art']['levelup'])} level-up, "

@@ -201,6 +201,7 @@ void rendererSetDaylight(const float land[3], const float sky[3], const float fo
 	memcpy(g_gpu.land, land, sizeof(g_gpu.land));
 	memcpy(g_gpu.skyTint, sky, sizeof(g_gpu.skyTint));
 	g_gpu.dayFog = 0xFF000000 | ((u32)(fog[2] * 255) << 16) | ((u32)(fog[1] * 255) << 8) | (u32)(fog[0] * 255);
+	memcpy(g_gpu.dayFogRgb, fog, sizeof(g_gpu.dayFogRgb));
 	g_gpu.daylight = outdoors;
 }
 

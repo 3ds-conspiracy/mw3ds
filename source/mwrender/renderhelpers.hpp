@@ -45,6 +45,19 @@ void updateLightRamp();
 void enableFog(const Cell& cell, float fogStart, float fogEnd);
 void restoreFog();
 void drawBatchTex(C3D_Tex* tex, const CellBatch& b, DrawMode mode, float time);
+// A batch drawn as the shaded water surface (mwrender/water.cpp): the sea and lakes under the sky. The shading is
+// built out of the sky's colour and the sun's, so water indoors keeps the plain picture over its baked colour it
+// always had: a cave pool has no sky to take a colour from, and the cell's fog colour in its place only darkened it
+static inline bool waterShaded(const CellBatch& b, DrawMode mode, const C3D_Tex* tex)
+{
+	return tex && (b.flags & BATCH_SCROLL) && mode != DRAW_SKY && g_gpu.waterCount && g_gpu.daylight;
+}
+
+// The water's own combiner stages (mwrender/water.cpp): the surface's ripples in the sky's colour over the baked
+// water, and the sun road's sparkle. Both replace stage 0 and the torch's stage, which the open sea has no use for
+void waterSurfaceStages();
+void waterLightStages();
+void drawSunRoad(float time, bool secondEye);
 int drawBatches(Cell& cell, std::vector<CellBatch>& batches, int pass, const std::vector<u8>* visible, float time);
 void sharedPlaceView(const C3D_Mtx& view, const SharedPlace& p, C3D_Mtx* out);
 struct Ref;

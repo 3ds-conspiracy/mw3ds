@@ -178,6 +178,11 @@ struct GameData
 	std::unordered_map<std::string, std::vector<float>> townSpawns;   // lowercase town -> feet x y z, yaw
 	std::string waterSound;                                // looping shore ambience (sound id)
 	float waterFps = 12.0f;                                // the water surface's frames a second (Morrowind.ini [Water] SurfaceFPS)
+	// The level in the water pictures the engine takes for a trough, and how far it spreads them from there
+	// (mwrender/water.cpp), channel by channel. The vanilla frames' own, for data converted before the converter
+	// did the spreading itself; data converted since arrives spread, with nothing left to do (black 0, gain 1)
+	float waterBlack[3] = { 0.237f, 0.276f, 0.267f };
+	float waterGain = 4.0f;
 	MapDef map;
 	UiThemeDef ui;
 	std::unordered_map<std::string, std::vector<int>> refCells;   // object id scripts name -> cells holding it

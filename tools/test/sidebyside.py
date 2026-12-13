@@ -90,6 +90,7 @@ W, H = 400, 240
 TRIBUNAL = False         # --tribunal: OpenMW loads Tribunal.esm too
 BLOODMOON = False        # --bloodmoon: OpenMW loads Bloodmoon.esm too (after Tribunal.esm)
 SOUND = False            # --sound: OpenMW plays its sound (to record what a place sounds like); else --no-sound
+WATER_SHADER = False     # --water-shader: OpenMW's water shader (it mirrors the sky and the land), off by its default
 SPAWN_DIST = 250         # spawn=: this far ahead of the camera
 RES = (W, H)             # --res: OpenMW's window (a menu shot reads better bigger)
 UI_MODES = {"alchemy": "Alchemy", "enchanting": "Enchanting", "spellmaking": "SpellCreation"}
@@ -364,6 +365,17 @@ def write_openmw_setup(shots):
         "[Camera]", "field of view = 60", "",
         "[General]", "screenshot format = png", "",
         "[Game]", "",
+        # (--water-shader: OpenMW's own default water is a plain textured surface, Morrowind's lowest setting. Its
+        # shader mirrors the sky and the land and refracts what is under it, which a 3DS cannot do at all: for a water
+        # comparison it is the other end of the range, and worth seeing even though we can never reach it.
+        # 2026-12-13: shaded water crashes on this machine. OpenMW 0.51 dev and 0.49.0 stable both fall over the moment
+        # they draw it, at the same address - an access violation (0xc0000005) at offset 0xe40084 of atio6axx.dll,
+        # AMD's own OpenGL driver, not in OpenMW at all. Both run the plain water every time, and eleven settings
+        # combinations were tried on 0.51 (window size, rtt size, reflection detail, refraction, sunlight scattering,
+        # wobbly shores, reverse z, lighting method, force shaders). Two engine versions faulting in the same driver
+        # function is the driver: it wants another driver version, and no OpenMW setting or build will do it. The
+        # crash catcher holds the process open, so kill openmw.exe and delete openmw-crash.dmp before trying again)
+        *(["[Water]", "shader = true", "refraction = true", "reflection detail = 2", ""] if WATER_SHADER else []),
         # (--sound: a recording of what a place sounds like, its music left out)
         *(["[Sound]", "music volume = 0", ""] if SOUND else []), ""]))
     return user
@@ -724,9 +736,13 @@ def main():
     ap.add_argument("--exe", default="", help="another native build")
     ap.add_argument("--res", default="", help="OpenMW's window, WxH (default 400x240: the top screen's)")
     ap.add_argument("--sound", action="store_true", help="OpenMW with its sound on (a recording of a place)")
+    ap.add_argument("--water-shader", dest="water_shader", action="store_true",
+                    help="OpenMW's water shader on (it mirrors the sky and the land), not its plain surface. "
+                         "OpenMW 0.51 crashes here the moment it draws shaded water: see write_openmw_setup")
     ap.add_argument("--timeout", type=float, default=0, help="seconds for the OpenMW run (default 60 + 15 a shot)")
     a = ap.parse_args()
-    global TRIBUNAL, BLOODMOON, RES, SOUND
+    global TRIBUNAL, BLOODMOON, RES, SOUND, WATER_SHADER
+    WATER_SHADER = a.water_shader
     if a.res:
         RES = tuple(int(v) for v in a.res.lower().split("x"))
     a.data = a.data or ("out/tb" if a.bloodmoon else "out/tribunal" if a.tribunal else "out/world")

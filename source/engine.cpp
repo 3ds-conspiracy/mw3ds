@@ -739,6 +739,16 @@ bool Engine::frame()
 		float side[4];
 		session->w.sunSide(side);
 		rendererSetSunSide(side);
+		// Where the sun is and how hard it glares: the water's crests take its colour and its road runs out over the
+		// surface (mwrender/water.cpp). After the daylight: the crest colour is built from the fog colour just set
+		float waterRgb[3], waterSky[3];
+		session->w.waterLook(waterRgb, waterSky);
+		rendererSetWaterLook(waterRgb, waterSky);      // (before the sun: the crest colour is built from this sky)
+		float sunDir[3], sunRgb[3], glare;
+		session->w.sunLook(sunDir, sunRgb, glare);
+		rendererSetSunLook(sunDir, sunRgb, glare);
+		rendererSetWaterBlack(session->w.game.waterBlack, session->w.game.waterGain);
+		rendererSetWaterPlane(here.hasWater() && !underwater, here.waterZ);
 		if (outdoors)
 			clear = ((u32)(dayFog[0] * 255) << 24) | ((u32)(dayFog[1] * 255) << 16) | ((u32)(dayFog[2] * 255) << 8) | 0xFF;
 		u32 curved = 0xFF;

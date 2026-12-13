@@ -417,6 +417,12 @@ static void setBatchState(C3D_Tex* tex, const CellBatch& b, DrawMode mode, float
 		C3D_TexEnvSrc(env, C3D_Alpha, GPU_PREVIOUS);
 		C3D_TexEnvFunc(env, C3D_Alpha, GPU_REPLACE);
 	}
+	// The water takes stage 0 and the torch's for its own shading (mwrender/water.cpp): the open sea gains nothing
+	// from a carried torch, and the ripples need both stages to carry the sky's colour
+	if (g_gpu.waterLightDraw)
+		waterLightStages();
+	else if (waterShaded(b, mode, tex))
+		waterSurfaceStages();
 }
 
 // Vertex layout and quantization uniforms: packed s16 (cell format 5) or float (actors, older cells)
@@ -1507,6 +1513,8 @@ void rendererQueueBlendCall(float d2, void (*draw)(void* ctx, int arg), void* ct
 int rendererDrawWorldBlended(bool secondEye)
 {
 	int draws = drawBlendQueue(g_gpu.time);
+	// The sun road last, over the surface it lies on: one small strip, drawn where the water already is (water.cpp)
+	drawSunRoad(g_gpu.time, secondEye);
 	drawProfAdd(DRAWP_BLEND, s_blendSince);
 	setModelView(g_gpu.view);
 	disableFog();

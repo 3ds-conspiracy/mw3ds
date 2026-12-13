@@ -17,6 +17,7 @@ import io
 import re
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from mwfiles import bloodmoon, game_path
@@ -30,6 +31,7 @@ BOOK_CROP = (50, 0, 461, 256)
 BOOK_SIZE = (320, 218)
 SCROLL_SIZE = (320, 232)
 BOOK_BUTTONS = [f"{b}_{s}" for b in ("take", "close", "next", "prev") for s in ("idle", "over", "pressed")]
+WATER_FLOOR = 0.34                # the darkest a spread water frame goes (the sea's contrast: see the water frames below)
 
 
 def pow2(v):
@@ -206,17 +208,39 @@ def build_art(arch, data_files, birthsigns=()):
     count = int(float(ini.get("surfaceframecount", 32) or 32))
     size = pow2(int(float(ini.get("surfacetexturesize", 128) or 128)))
     frames = 0
+    # The surface is shaded from the shape of these ripples (mwrender/water.cpp), and as they come they have almost
+    # none to work with: vanilla water00 runs from 0.25 to 0.44 with a mean of 0.31, so the sea reads as one grey
+    # sheet whatever colour is put on it. They are spread here, before ETC1 sees them, with one stretch for the whole
+    # set so the ripples don't pulse frame to frame. Doing it in the engine instead worked, but multiplying a
+    # compressed picture up by four multiplied its block errors with it: the sea came out in coloured speckles.
+    #
+    # Not over the whole range: onto WATER_FLOOR .. 1. Spread the whole way the sea churned, black troughs between
+    # white crests like a bad night in the Ghostfence (side-by-side build/sidebyside/water, round 2: our ripples
+    # measured four times OpenMW's contrast). This floor leaves them a little under twice OpenMW's, which is the
+    # liveliness the console is here for without the churn. The level and gain the engine should still apply go in
+    # game.json, so data converted before this (black at the pictures' own floor, gain 4) and data converted after
+    # (the floor, nothing to multiply) both look right
+    frames_rgb = []
     for i in range(min(count, 64)):
         try:
             img = Image.open(io.BytesIO(arch.read(f"textures\\water\\{stem}{i:02d}.dds"))).convert("RGB")
         except (KeyError, OSError):
             break
-        out = OUT / "art" / "water" / f"water{i:02d}.t3x"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        encode_image(img.resize((size, size), Image.LANCZOS), out, "etc1")
-        frames += 1
+        frames_rgb.append(np.asarray(img.resize((size, size), Image.LANCZOS), dtype=np.float32) / 255.0)
+    if frames_rgb:
+        allf = np.stack(frames_rgb)
+        low = np.array([np.percentile(allf[..., c], 0.5) for c in range(3)], dtype=np.float32)
+        high = np.array([np.percentile(allf[..., c], 99.5) for c in range(3)], dtype=np.float32)
+        span = np.maximum(high - low, 1.0 / 255.0)
+        for i, a in enumerate(frames_rgb):
+            out = OUT / "art" / "water" / f"water{i:02d}.t3x"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            stretched = WATER_FLOOR + (1.0 - WATER_FLOOR) * np.clip((a - low) / span, 0.0, 1.0)
+            encode_image(Image.fromarray((stretched * 255.0 + 0.5).astype(np.uint8), "RGB"), out, "etc1")
+            frames += 1
     if frames:
-        art["water"] = {"frames": frames, "fps": float(ini.get("surfacefps", 12) or 12)}
+        art["water"] = {"frames": frames, "fps": float(ini.get("surfacefps", 12) or 12),
+                        "black": [WATER_FLOOR] * 3, "gain": 1.0}
     # The main menu's picture (OpenMW's MainMenu background), on the title screen's top screen, stretched as Morrowind
     # stretched it: the 2:1 picture filled a 4:3 screen, 1.5 times taller than it is, and the logo movie before it was
     # drawn to match (fitted frame against picture: no other shape lines up its emblem and lettering). Its middle at

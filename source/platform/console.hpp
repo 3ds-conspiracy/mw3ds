@@ -35,6 +35,9 @@ struct ConsoleProfile
 	                                 // them; it follows the frame's work (Session::adaptView) between these two
 	int spriteBudgetMin, spriteBudgetMax;
 	bool rainExtras;                 // the far rain's ring and the ripples where drops land (Session::drawPrecipitation)
+	bool waterLight;                 // the ring of light the water sends back: the sky mirrored by the angle it is seen
+	                                 // at, and the sun's own reflection (mwrender/water.cpp). One added draw, but it
+	                                 // lies over every bit of water in view, and that fill only a console can judge
 	int snowFlakes;                  // Bloodmoon's snow and blizzard: flake sheets drawn at most (Session::drawPrecipitation)
 
 	// ---- the heap

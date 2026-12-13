@@ -78,6 +78,9 @@ void consoleProfileInit(bool new3ds, size_t heapBytes)
 	p.spriteBudgetMax = p.slowCpu ? 400 : 600;
 	// (an Old 3DS has the streaks alone: it has the least to spare in a busy town, in 3D most of all)
 	p.rainExtras = !p.slowCpu;
+	// On both until a console says otherwise: one draw of 672 triangles, but they lie over all the water in view, and
+	// that fill is what an Old 3DS would feel. Off, the sea keeps its colour and loses its angle: flat again
+	p.waterLight = true;
 	// (snow as ash's flakes on a New 3DS, half on an Old one: spec/performance-tradeoffs.md)
 	p.snowFlakes = p.slowCpu ? 120 : 240;
 }

@@ -1,0 +1,47 @@
+# The sea's look off Seyda Neen through the day and the weather: the surface's colour follows the sky, the ripples
+# carry contrast, and a sun road runs out towards the sun when one is in view (mwrender/water.cpp). Shots only: a
+# look, not a rule. The camera is held at one spot out on the water; each shot turns it or moves the clock.
+# Yaw here is Morrowind's: 0 north, 90 east, 180 south, 270 west. The sun runs east to west and stays to the south
+# (World::sunSide), so it is in view facing roughly 100 at dawn, 180 at noon and 260 at dusk.
+3 0 0 0 0 MSG
+0.3 0 0 0 0 GOD+SETWEATHER:0
+0.3 0 0 0 0 TP:-14000:-86000:300:180
+4 0 0 0
+0.3 0 0 0 0 HUD:off+POV:first+VMPOSE:off
+0.3 0 0 0 0 EXPECT:waterframes:eq:32
+# Noon, clear: into the sun, away from it, and straight down
+0.3 0 0 0 0 HOUR:12+CAM:-14000:-86000:300:180:-12
+1 0 0 0
+0.3 0 0 0 0 SHOT
+0.3 0 0 0 0 CAM:-14000:-86000:300:0:-12
+1 0 0 0
+0.3 0 0 0 0 SHOT
+0.3 0 0 0 0 CAM:-14000:-86000:300:180:-45
+1 0 0 0
+0.3 0 0 0 0 SHOT
+# Morning, clear: the low sun in the east south east, its road long
+0.3 0 0 0 0 HOUR:7+CAM:-14000:-86000:300:100:-12
+1 0 0 0
+0.3 0 0 0 0 SHOT
+# Evening, clear: the same from the west south west
+0.3 0 0 0 0 HOUR:18+CAM:-14000:-86000:300:260:-12
+1 0 0 0
+0.3 0 0 0 0 SHOT
+# Overcast at noon: no road, a duller surface
+0.3 0 0 0 0 HOUR:12+SETWEATHER:3
+2 0 0 0
+0.3 0 0 0 0 CAM:-14000:-86000:300:180:-12
+1 0 0 0
+0.3 0 0 0 0 SHOT
+# Night, clear: the surface dark, no road
+0.3 0 0 0 0 SETWEATHER:0+HOUR:1
+2 0 0 0
+0.3 0 0 0 0 CAM:-14000:-86000:300:180:-12
+1 0 0 0
+0.3 0 0 0 0 SHOT
+# The shallows off the beach south of Seyda Neen at noon: the sea bed still shows through the surface
+0.3 0 0 0 0 HOUR:12+TP:-11800:-75500:200:200
+3 0 0 0
+0.3 0 0 0 0 CAM:-11800:-75500:200:200:-20
+1 0 0 0
+0.3 0 0 0 0 SHOT

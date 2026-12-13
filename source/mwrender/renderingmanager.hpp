@@ -97,6 +97,8 @@ void rendererLoadWaterFrames(const char* dataDir, float fps);   // Morrowind's w
 int rendererWaterFrameCount();                                  // how many were loaded (0: the one scrolled picture)
 int rendererCausticFrames();                    // how many of them were read
 float rendererWaterScroll();                    // how fast water slides: texture repeats a second
+// The water the player is standing over (the cell's surface, seen from above): the sun road is laid on it
+void rendererSetWaterPlane(bool on, float z);
 // rendererDrawMesh, with the shimmer of an enchantment in that colour (0xRRGGBB) over it; 0: none
 void rendererDrawMeshGlow(const ActorMesh& m, const C3D_Mtx* model, C3D_Tex* tex, u32 glow);
 // A posed actor whose mesh textures are `textures`; viewModel draws it in front of the world
@@ -139,3 +141,10 @@ void rendererSetDaylight(const float land[3], const float sky[3], const float fo
 // The low sun's (and the night light's) side light outdoors: rgb its colour on a wall facing it, w +1 from the east, -1
 // from the west, 0 none (World::sunSide; shaders/cell.v.pica sideLight)
 void rendererSetSunSide(const float side[4]);
+// Where the sun stands, its colour and its glare (World::sunLook): the water's crests take its colour, and a sun road
+// runs out towards it over the surface (mwrender/water.cpp)
+void rendererSetSunLook(const float dir[3], const float rgb[3], float glare);
+// The light on the water's own body now and the sky it mirrors (World::waterLook); before rendererSetSunLook
+void rendererSetWaterLook(const float body[3], const float sky[3]);
+// How the water pictures are spread before the surface is shaded (GameData::waterBlack, waterGain)
+void rendererSetWaterBlack(const float black[3], float gain);
