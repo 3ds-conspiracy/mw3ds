@@ -48,6 +48,8 @@ CSC = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Microsoft.NET" / "Framewo
 APP_FILES = [
     "tools/mwtools.py",
     "tools/build/build_cia.py", "tools/build/make_cia.py", "tools/build/mw3ds.rsf", "tools/build/banner.bnr",
+    # (the banner's sound when the player's Data Files have no title music: make_cia.banner_tune)
+    "tools/build/banner.wav",
     "tools/release/wizard.py",
     # (mwscript.engine_functions reads the engine's script function table at convert time)
     "source/components/interpreter/scriptfunctions.hpp",
