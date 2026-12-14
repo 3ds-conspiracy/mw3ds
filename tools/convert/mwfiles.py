@@ -159,14 +159,15 @@ class LooseFiles:
     """The files under a folder laid out like Data Files, by loose_name(): what Linux and macOS look loose files up in
     (Sound\\Fx\\x.wav is one odd file name there, and Sound/Fx is not sound/fx). Read once, in sorted order, so two
     files whose names differ only in case (possible in a mod unpacked on Linux) resolve the same way every run: the
-    first, with a line saying so. Linked folders are followed, each once (a link loop ends); a broken link is no file."""
+    first, with a line naming both so the mod can be fixed (issue #139). Linked folders are followed, each once (a link
+    loop ends); a broken link is no file."""
 
     def __init__(self, root):
         self.files = {}
+        self.twins = []     # (the file used, the file left out), paths under root
         if not Path(root).is_dir():
             return
         seen = set()
-        twins = 0
         for d, dirs, names in os.walk(root, followlinks=True):
             real = os.path.realpath(d)
             if real in seen:
@@ -180,11 +181,14 @@ class LooseFiles:
                     continue
                 key = loose_name(os.path.relpath(full, root).replace(os.sep, "\\"))
                 if key in self.files:
-                    twins += 1
+                    self.twins.append((os.path.relpath(self.files[key], root), os.path.relpath(full, root)))
                     continue
                 self.files[key] = Path(full)
-        if twins:
-            print(f"  {root}: {twins} files share a name with another but for case: the first in sorted order is used")
+        if self.twins:
+            print(f"  {root}: {len(self.twins)} files share a name with another (they differ only in case or accent "
+                  f"form): the first in sorted order is used")
+            for used, left in self.twins:
+                print(f"    {used} is used, {left} left out")
 
 
 class Archives:

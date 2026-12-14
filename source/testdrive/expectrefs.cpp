@@ -151,6 +151,9 @@ std::optional<bool> numberOfRefs(Session& s, const std::string& what, const std:
 	{
 		// soundstarted:<sound id>: how many times that sound has been started (a count even with no audio device)
 		auto rec = w.game.sounds.find(lower(spaced(arg)));
+		// (an id with an underscore of its own, the silt strider's silt_1: as written)
+		if (rec == w.game.sounds.end())
+			rec = w.game.sounds.find(lower(arg));
 		// (or a voice line's file name, as a script says it: vo\w\m\hit_wm006.mp3)
 		std::string voice;
 		v = rec != w.game.sounds.end() ? audioStartedCount(rec->second.file)

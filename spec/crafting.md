@@ -25,6 +25,10 @@ Running cost over the effects (each effect's cost is added to the total so far, 
 
 (For thrown weapons and ammunition the points count per item; not ported.)
 
+The soul gem goes before the roll (Azura's Star comes back empty); a roll 0..99 at or over the chance fails, and a
+failure keeps the item (`Enchanting::create` returns before it touches it). Ours removed the item too
+(2026-12-13, `bug-enchant-fail-keeps-item`).
+
 ## Alchemy
 
 `factor = Alchemy + 0.1 * Intelligence + 0.1 * Luck`; `x = factor * mortarQuality * fPotionStrengthMult`;

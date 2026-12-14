@@ -96,6 +96,7 @@ struct Session : ScriptHost, WindowManagerState, MechanicsState, RenderState, So
 	void playSoundGen(int ref, const char* kind);  // a creature's noise of that kind (SoundGen keys: "roar", "left" ...)
 	bool creatureSoundGens(int ref) const;         // a creature whose noises are its SoundGen keys'
 	void updateObjectSoundKeys();                  // ... and the groups' scripts play on objects (objectSoundKeys)
+	void updateIdleSounds();                       // ... and the still activators' idle calls (GameData::idleSounds)
 	void playObjectGroup(int ref, const std::string& group, bool loop) override;
 	void drawCreatureFxOne(int ref, CreatureFx& st, const float eye[3], bool secondEye);
 	void queueBlendedExtras(const float eye[3], bool secondEye);   // sprays and visuals among the blended surfaces

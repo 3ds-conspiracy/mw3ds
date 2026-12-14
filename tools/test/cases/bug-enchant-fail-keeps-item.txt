@@ -1,0 +1,28 @@
+# Enchanting by the player's own hand that fails uses up the soul (the gem) but keeps the item. OpenMW's
+# Enchanting::create removes the gem first and returns on a failed roll before it touches the item; the engine
+# removed the item with the gem (reported on an Old 3DS: the weapon vanished with the soul gem)
+3 0 0 0 0 MSG
+0.3 0 0 0 0 SEED:3+GOD
+0.3 0 0 0 0 SETSKILL:enchant:5
+0.3 0 0 0 0 GIVE:steel_dagger
+0.3 0 0 0 0 GIVE:misc_soulgem_grand
+0.3 0 0 0 0 PLACE:scamp_summon:120
+1 0 0 0
+0.3 0 0 0 0 SOULKILL:scamp_summon
+0.5 0 0 0
+0.3 0 0 0 0 EXPECT:item:steel_dagger:eq:1
+0.3 0 0 0 0 EXPECT:item:misc_soulgem_grand:eq:1
+0.3 0 0 0 0 ENCHANT
+0.3 0 0 0 0 ENCHITEM:steel_dagger
+0.3 0 0 0 0 ENCHGEM:misc_soulgem_grand
+0.3 0 0 0 0 ENCHTYPE:1
+0.3 0 0 0 0 ADDEFFECT:14:1:1:1:0
+0.3 0 0 0 0 ROLL:99+CONFIRM
+0.5 0 0 0
+0.3 0 0 0 0 ROLL:-1
+0.3 0 0 0 0 B
+0.5 0 0 0 0 B
+1 0 0 0 0 UNTIL:screen:none
+0.3 0 0 0 0 EXPECT:made:eq:0
+0.3 0 0 0 0 EXPECT:item:misc_soulgem_grand:eq:0
+0.3 0 0 0 0 EXPECT:item:steel_dagger:eq:1

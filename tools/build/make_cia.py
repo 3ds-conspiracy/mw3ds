@@ -59,6 +59,22 @@ def app_version():
     return f"{major}.{minor}.{micro}", (min(major, 63) << 10) | (min(minor, 63) << 4) | min(micro, 15)
 
 
+def any_case(folder, name):
+    """folder / name with each part matched case aside where the plain name isn't there, as Windows finds it: a copy
+    of Morrowind on Linux keeps Windows' mixed case (Music/Special/Morrowind Title.mp3), so the plain path missed the
+    title music there (mwfiles.game_path's rule; mwfiles needs the whole .env, this runs with the install alone)."""
+    path = folder
+    for part in re.split(r"[\\/]", name):
+        if not part:
+            continue
+        nxt = path / part
+        if not nxt.exists() and path.is_dir():
+            low = part.lower()
+            nxt = next((c for c in sorted(path.iterdir()) if c.name.lower() == low), nxt)
+        path = nxt
+    return path
+
+
 def banner_tune():
     """The banner's sound as (left, right) 16-bit samples at TUNE_RATE: the first TUNE_SECS of Morrowind's title music
     (from the player's own Data Files: it can't ship with the code), faded out and brought up to just under full scale;
@@ -66,7 +82,7 @@ def banner_tune():
     tune it was given played as a ringing noise."""
     import miniaudio
     morrowind = mwtools.optional_env("MW3DS_MORROWIND_DIR")
-    src = Path(morrowind) / "Data Files" / TUNE if morrowind else None
+    src = any_case(Path(morrowind), "Data Files/" + TUNE) if morrowind else None
     path = src if src and src.is_file() else BANNER_WAV
     try:
         dec = miniaudio.decode_file(str(path), output_format=miniaudio.SampleFormat.SIGNED16, nchannels=2,

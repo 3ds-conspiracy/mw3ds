@@ -234,6 +234,7 @@ void Session::update(const PlayerInput& inRaw, float dt)
 	updateFootsteps(in, menu, dt);
 	updateAnimationSounds();
 	updateObjectSoundKeys();
+	updateIdleSounds();
 	if (w.werewolfJustChanged)
 	{
 		w.werewolfJustChanged = false;

@@ -534,6 +534,45 @@ void Session::updateObjectSoundKeys()
 	}
 }
 
+// The still activators' idle calls (the silt striders' Silt_1 / Silt_2): OpenMW's CharacterController plays an animated
+// object's Idle over and over from when it comes into the active cells (refreshIdleAnims, no loop count), and
+// handleTextKey plays each "Sound:" key, from the object, as the round passes it. The model stays baked here, so only
+// the round's clock is kept. One that leaves the active cells (or is disabled) starts its round again when back
+void Session::updateIdleSounds()
+{
+	for (auto it = idleRounds.begin(); it != idleRounds.end();)
+		if (it->first >= (int)w.refs.size() || !w.active(it->first) || !w.refs[it->first].visible())
+			it = idleRounds.erase(it);
+		else
+			++it;
+	if (w.game.idleSounds.empty())
+		return;
+	w.forLoadedRefs([&](int ri) {
+		const Ref& r = w.refs[ri];
+		if (!r.obj || !(r.obj->fx & 4) || !r.visible() || !w.active(ri))
+			return;
+		auto at = idleRounds.find(ri);
+		if (at == idleRounds.end())
+		{
+			idleRounds[ri] = { w.time, w.time };
+			return;
+		}
+		float last = at->second.last;
+		at->second.last = w.time;
+		// (a jump of the clock, a wait or a load: no calls for the time skipped)
+		if (w.time <= last || w.time - last > 1.0f)
+			return;
+		auto d = w.game.idleSounds.find(r.idLower);
+		if (d == w.game.idleSounds.end())
+			return;
+		const GameData::IdleSoundsDef& def = d->second;
+		float from = fmodf(last - at->second.since, def.cycle), to = fmodf(w.time - at->second.since, def.cycle);
+		for (const auto& k : def.keys)
+			if (from <= to ? (k.first > from && k.first <= to) : (k.first > from || k.first <= to))
+				playSound(ri, k.second);
+	});
+}
+
 // The moving animations' steps (base_anim.nif: the ground one cycle carries the body, and where in the cycle its SoundGen
 // Right and Left keys fall). OpenMW plays the walk at the speed the player goes, so a step comes every so far walked.
 // The cycle is the group's loop (Loop Start to Loop Stop), where it plays on: the run's feet fall half a loop apart

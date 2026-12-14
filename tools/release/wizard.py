@@ -322,10 +322,32 @@ class Wizard:
         self.strings = []
         self.settings = self.load_settings()
         root.title(TITLE)
-        root.minsize(640, 560)
+        root.minsize(640, 420)
         pad = {"padx": 8, "pady": 3}
-        f = ttk.Frame(root, padding=10)
-        f.pack(fill="both", expand=True)
+        # The choices scroll; Start / Stop and the log stay at the bottom, so they never fall below a small screen
+        # (a long list of picked plugins makes the choices taller than a laptop's screen)
+        outer = ttk.Frame(root, padding=10)
+        outer.pack(fill="both", expand=True)
+        outer.columnconfigure(0, weight=1)
+        outer.rowconfigure(0, weight=1)
+        self.canvas = tk.Canvas(outer, highlightthickness=0, borderwidth=0,
+                                background=ttk.Style().lookup("TFrame", "background") or None)
+        self.canvas.grid(row=0, column=0, sticky="nsew")
+        self.vbar = ttk.Scrollbar(outer, orient="vertical", command=self.canvas.yview)
+        self.vbar.grid(row=0, column=1, sticky="ns")
+        self.canvas.config(yscrollcommand=self.vbar.set)
+        f = ttk.Frame(self.canvas)
+        self.choices = f
+        inner = self.canvas.create_window(0, 0, window=f, anchor="nw")
+        self.canvas.bind("<Configure>", lambda e: (self.canvas.itemconfigure(inner, width=e.width), self.fit_scroll()))
+        f.bind("<Configure>", lambda e: self.fit_scroll())
+        root.bind_all("<MouseWheel>", self.wheel, add="+")
+        root.bind_all("<Button-4>", self.wheel, add="+")
+        root.bind_all("<Button-5>", self.wheel, add="+")
+        root.bind_all("<FocusIn>", self.show_focus, add="+")
+        # Enter presses the button that has the focus too (Tab to Start, then Enter), not only Space
+        root.bind_class("TButton", "<Return>", lambda e: e.widget.invoke())
+        root.bind_class("TButton", "<KP_Enter>", lambda e: e.widget.invoke())
         f.columnconfigure(1, weight=1)
         row = 0
         ttk.Label(f, text="Makes a CIA of Morrowind for your 3DS from your own copy of the game (Steam, GOG or "
@@ -435,8 +457,8 @@ class Wizard:
             row=row, column=1, columnspan=2, sticky="w", padx=8)
         row += 1
 
-        b = ttk.Frame(f)
-        b.grid(row=row, column=0, columnspan=3, sticky="ew", pady=(10, 4))
+        b = ttk.Frame(outer)
+        b.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(10, 4))
         self.start_btn = ttk.Button(b, text="Start", command=self.start)
         self.start_btn.pack(side="left", padx=8)
         self.stop_btn = ttk.Button(b, text="Stop", command=self.stop, state="disabled")
@@ -445,11 +467,9 @@ class Wizard:
         self.progress.pack(side="left", fill="x", expand=True, padx=8)
         self.status = ttk.Label(b, text="")
         self.status.pack(side="left", padx=8)
-        row += 1
-        f.rowconfigure(row, weight=1)
-        lf = ttk.Frame(f)
-        lf.grid(row=row, column=0, columnspan=3, sticky="nsew", padx=8)
-        self.log = tk.Text(lf, height=10, wrap="none", state="disabled", font=("Consolas", 9))
+        lf = ttk.Frame(outer)
+        lf.grid(row=2, column=0, columnspan=2, sticky="nsew", padx=8)
+        self.log = tk.Text(lf, height=8, wrap="none", state="disabled", font=("Consolas", 9))
         self.log.pack(side="left", fill="both", expand=True)
         lsb = ttk.Scrollbar(lf, command=self.log.yview)
         lsb.pack(side="right", fill="y")
@@ -461,7 +481,59 @@ class Wizard:
             self.morrowind.set(found[0])
         self.morrowind_changed(first=True)
         root.protocol("WM_DELETE_WINDOW", self.close)
+        self.fit_window()
         root.after(100, self.pump)
+
+    # -- the scrolling choices
+
+    def fit_window(self):
+        """Opens as tall as the choices need, but no taller than the screen leaves room for (taskbar included)."""
+        self.root.update_idletasks()
+        want_w = max(self.choices.winfo_reqwidth() + self.vbar.winfo_reqwidth() + 20, 640)
+        want_h = self.root.winfo_reqheight() - self.canvas.winfo_reqheight() + self.choices.winfo_reqheight()
+        w = min(want_w, self.root.winfo_screenwidth() - 40)
+        h = min(want_h, self.root.winfo_screenheight() - 120)
+        self.root.geometry(f"{w}x{max(h, 420)}+{max((self.root.winfo_screenwidth() - w) // 2, 0)}+20")
+
+    def fit_scroll(self):
+        """The scroll range follows the choices; the bar is shown only while they do not fit."""
+        self.canvas.config(scrollregion=(0, 0, self.choices.winfo_reqwidth(), self.choices.winfo_reqheight()))
+        if self.choices.winfo_reqheight() <= self.canvas.winfo_height():
+            self.canvas.yview_moveto(0)
+            self.vbar.grid_remove()
+        else:
+            self.vbar.grid()
+
+    def inside_choices(self, w):
+        while w is not None:
+            if w is self.choices:
+                return True
+            w = getattr(w, "master", None)
+        return False
+
+    def wheel(self, e):
+        # (the plugin list, the log and open drop-downs scroll themselves; elsewhere the wheel scrolls the choices)
+        w = e.widget
+        if isinstance(w, str) or not self.inside_choices(w) or isinstance(w, (tk.Listbox, tk.Text)):
+            return
+        if self.choices.winfo_reqheight() <= self.canvas.winfo_height():
+            return
+        step = -1 if (getattr(e, "num", 0) == 4 or e.delta > 0) else 1
+        self.canvas.yview_scroll(step * 3, "units")
+
+    def show_focus(self, e):
+        """Tab onto a choice below the fold scrolls it into view."""
+        w = e.widget
+        if isinstance(w, str) or w is self.choices or not self.inside_choices(w):
+            return
+        top = w.winfo_rooty() - self.choices.winfo_rooty()
+        bottom = top + w.winfo_height()
+        total = max(self.choices.winfo_reqheight(), 1)
+        view_top, view_bottom = (v * total for v in self.canvas.yview())
+        if top < view_top:
+            self.canvas.yview_moveto(max(top - 8, 0) / total)
+        elif bottom > view_bottom:
+            self.canvas.yview_moveto((bottom + 8 - (view_bottom - view_top)) / total)
 
     # -- settings
 

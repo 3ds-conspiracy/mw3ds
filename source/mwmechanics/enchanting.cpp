@@ -122,7 +122,7 @@ bool Session::enchantConfirm()
 	return true;
 }
 
-// Uses up the item and the gem's soul (Azura's Star keeps the gem); success makes the new item
+// Uses up the gem's soul (Azura's Star keeps the gem); success also uses up the item and makes the new one
 void Session::makeEnchantment(float points, int soul, float chance, int price)
 {
 	InventoryItem base = w.inventory[enchantItem];
@@ -147,9 +147,9 @@ void Session::makeEnchantment(float points, int soul, float chance, int price)
 		soul, chance, ok ? "made" : "failed");
 	if (!ok)
 	{
-		w.removeItem(base.id, 1);            // the item is lost with the soul
+		// only the soul is lost: OpenMW's Enchanting::create returns on the failed roll before it touches the item
 		playSound(-1, "enchant fail");
-		notify("Your enchantment failed.");
+		notify(w.game.gmst("snotifymessage34", "Your enchantment failed."));
 		enchantItem = enchantGem = -1;
 		return;
 	}
