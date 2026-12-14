@@ -66,6 +66,11 @@ ACTOR_RADIUS, ACTOR_HEIGHT = 28.0, 128.0
 INTERIOR_CHUNK = 4096.0
 EXTERIOR_CHUNK = CHUNK_QUADS * QUAD        # 2048, the terrain chunk size
 WATER_TILE = 1024.0                        # world units per water texture repeat
+# Outdoors the sea is drawn this far under the water level. Land heights come in steps of 8 and some ground lies at the
+# level itself (a basin by Seyda Neen's docks): a surface drawn there too flickers in and out of it. OpenMW keeps the
+# outdoor sea at -1 (MWWorld::Cell, an exterior's water height), under that ground; half a step under keeps ground at
+# the level dry and ground a step lower wet past the console's depth precision. Swimming keeps the cell's level
+SEA_DRAWN_UNDER = 4.0
 SKY_RADIUS = 3000.0
 FOG_START, FOG_END = 1800.0, 6000.0        # exterior view distance; the horizon ring is one cell wide
 # Exterior objects are batched by size and not drawn past a distance that grows with it (size x DETAIL_RANGE, the
@@ -696,8 +701,9 @@ def water_shapes(arch, terrain, gx, gy, water_z, sun, ambient, textures):
                 continue
             x0 = terrain.origin[0] + cx * EXTERIOR_CHUNK
             y0 = terrain.origin[1] + cy * EXTERIOR_CHUNK
-            pos = np.array([[x0, y0, water_z], [x0 + EXTERIOR_CHUNK, y0, water_z],
-                            [x0 + EXTERIOR_CHUNK, y0 + EXTERIOR_CHUNK, water_z], [x0, y0 + EXTERIOR_CHUNK, water_z]])
+            z = water_z - SEA_DRAWN_UNDER
+            pos = np.array([[x0, y0, z], [x0 + EXTERIOR_CHUNK, y0, z],
+                            [x0 + EXTERIOR_CHUNK, y0 + EXTERIOR_CHUNK, z], [x0, y0 + EXTERIOR_CHUNK, z]])
             uv = (pos[:, :2] - [x0, y0]) / WATER_TILE
             shapes.append({"pos": pos, "uv": uv, "rgba": np.tile(color, (4, 1)), "tris": np.array([0, 1, 2, 0, 2, 3]),
                            "tex": tex, "flags": FLAG_BLEND | FLAG_SCROLL | FLAG_TWO_SIDED, "alpha_ref": 0,

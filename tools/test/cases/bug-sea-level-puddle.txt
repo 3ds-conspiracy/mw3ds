@@ -1,0 +1,15 @@
+# A little basin by Seyda Neen's docks (cell -2,-10, near -11230, -74640) lies at height 0 for about twenty land
+# vertices, ringed by ground at 8. The sea quad was drawn at 0 too, coplanar with that ground, so on the console the
+# "puddle" flickered in and out as the view moved. OpenMW keeps the outdoor sea at -1 (MWWorld::Cell: an exterior's
+# water height), under ground at 0; the converter draws the sea half a land height step (4 units) under the water
+# level, so ground at 0 always wins and ground at -8 still shows water. The water level itself (swimming) is unchanged
+3 0 0 0 0 MSG
+0.3 0 0 0 0 GOD+HOUR:12+SETWEATHER:0
+0.3 0 0 0 0 TP:-11234:-75500:200:0
+4 0 0 0
+0.3 0 0 0 0 EXPECT:watersurface:lt:-2
+0.3 0 0 0 0 EXPECT:watersurface:gt:-8
+0.3 0 0 0 0 HUD:off+POV:first+VMPOSE:off+CAM:-11234:-74600:700:0:-89
+0.3 0 0 0 0 SHOT
+0.3 0 0 0 0 CAM:-11234:-74600:300:0:-30
+0.3 0 0 0 0 SHOT

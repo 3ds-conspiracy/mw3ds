@@ -452,6 +452,16 @@ std::optional<bool> numberOfWorld(Session& s, const std::string& what, const std
 	else if (what == "hurtflash") v = s.hurtFlash;     // the red flash of being hurt now, 1 as it starts, 0 gone
 	else if (what == "fade") v = s.fade;               // how black the screen is now (travel, rest, scripts' FadeOut)
 	else if (what == "uwfog") v = w.underwaterFog();   // how thick the water is to the eye now (Morrowind.ini Underwater Fog)
+	else if (what == "watersurface")
+	{
+		// the drawn sea surface's height over the water level, highest over the loaded outdoor cells (99999: none)
+		v = 99999.0f;
+		for (LoadedCell* l : w.loaded)
+			if (!(l->cell.flags & CELL_INTERIOR) && l->cell.hasWater())
+				for (auto& b : l->cell.batches)
+					if ((b.flags & BATCH_SCROLL) && b.scrollU == 0.0f && b.scrollV == 0.0f)
+						v = v == 99999.0f ? b.bmax[2] - l->cell.waterZ : fmaxf(v, b.bmax[2] - l->cell.waterZ);
+	}
 	else if (what == "fogrange")    // <start|end>: the fog the last frame was drawn with (world units; 0 none)
 	{
 		// (<horizonstart|horizonend>: the distant land's past the detailed view, 0 when none was drawn)
