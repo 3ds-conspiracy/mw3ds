@@ -860,6 +860,17 @@ bool gameLoad(GameData& g, const char* path)
 		}
 		g.soundGens.push_back(std::move(set));
 	}
+	cJSON_ArrayForEach(it, arr(root, "idle_sounds"))
+	{
+		GameData::IdleSoundsDef d;
+		d.cycle = (float)num(it, "cycle");
+		const cJSON* k;
+		cJSON_ArrayForEach(k, cJSON_GetObjectItem(it, "keys"))
+			if (cJSON_GetArraySize(k) == 2 && cJSON_IsString(cJSON_GetArrayItem(k, 1)))
+				d.keys.push_back({ (float)cJSON_GetArrayItem(k, 0)->valuedouble, cJSON_GetArrayItem(k, 1)->valuestring });
+		if (d.cycle > 0.0f && !d.keys.empty())
+			g.idleSounds[it->string] = std::move(d);
+	}
 	forSection(root, "voices", [&](const cJSON* it) {
 		if (voiceName(it->string) == it->valuestring)
 			g.voices.insert(it->string);
@@ -1315,6 +1326,9 @@ bool gameLoad(GameData& g, const char* path)
 	for (auto& cf : g.firstPerson.cpfx)
 		if (Object* o = const_cast<Object*>(g.object(lower(cf.first))))
 			o->fx |= 2;
+	for (auto& is : g.idleSounds)
+		if (Object* o = const_cast<Object*>(g.object(is.first)))
+			o->fx |= 4;
 	logf("game: %d objects, %d scripts, %d topics, %d journals, %d sounds, %d voices, heap used %d KB (%u KB of texts, %u KB of long texts)",
 		(int)g.objects.size(), (int)g.scripts.size(), (int)g.topics.size(), (int)g.journals.size(),
 		(int)g.sounds.size(), (int)g.voices.size(), mallinfo().uordblks / 1024, (unsigned)(Atom::poolBytes() / 1024),

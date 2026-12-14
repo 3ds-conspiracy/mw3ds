@@ -852,7 +852,9 @@ def main():
             c["region"] = rec.zstr("RGNN").lower()
     # their ambient loops (rain, ash storm, blight) and thunder
     # and what creatures' animations play as they pass their "Sound:" keys (the Heart of Lorkhan's hits and death)
-    from actors import animation_sounds
+    from actors import animation_sounds, idle_sounds
+    # (the silt striders' calls: still activators whose Idle carries "Sound:" keys, played round by round)
+    game["idle_sounds"] = idle_sounds(db, arch)
     for sid in ({t["sound"] for t in game["weather_types"] if t["sound"]} | {f"thunder{k}" for k in range(4)}
                 | animation_sounds(db, arch)):
         rec = db["SOUN"].get(sid)

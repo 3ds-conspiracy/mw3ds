@@ -1,0 +1,15 @@
+# start: Seyda Neen
+# The silt strider by Seyda Neen's dock calls as it stands (OpenMW: an animated activator's CharacterController plays its
+# Idle over and over, refreshIdleAnims, and handleTextKey plays the "Sound: Silt_1" key 6.5 s into each 26.6 s round
+# and "Sound: Silt_2" 13.2 s in). The strider's model is drawn still here, so the converter keeps only its Idle's keys
+# (actors.py idle_sounds) and the engine plays them round by round (character.cpp updateIdleSounds). Before the fix the
+# strider never made a sound: its Silt_* sounds weren't even converted. Idle2 (Silt_3) is never played: no script asks.
+# The player waits on the dock road, about 1700 from the strider (its calls carry 5000: max 100 x fAudioMaxDistanceMult)
+3 0 0 0 0 MSG
+0.3 0 0 0 0 GOD+SEED:1+HOUR:12
+0.3 0 0 0 0 TP:-10300:-71300:200:0
+0.1 0 0 0 0 EXPECT:soundstarted:silt_1:eq:0
+30 0 0 0
+0.1 0 0 0 0 EXPECT:soundstarted:silt_1:ge:1
+0.1 0 0 0 0 EXPECT:soundstarted:silt_2:ge:1
+0.1 0 0 0 0 EXPECT:soundstarted:silt_3:le:0

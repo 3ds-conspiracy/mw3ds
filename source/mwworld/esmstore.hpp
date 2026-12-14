@@ -166,6 +166,10 @@ struct GameData
 	// left / right foot, 2 / 3 swim left / right, 4 moan, 5 roar, 6 scream, 7 land); ActorDef::soundGen picks the set
 	struct SoundGenSet { std::vector<std::string> kind[8]; };
 	std::vector<SoundGenSet> soundGens;
+	// Still activators whose Idle carries "Sound:" keys (tools/convert/actors.py idle_sounds: the silt striders' calls):
+	// OpenMW plays the object's Idle over and over, so each key sounds once a round of `cycle` seconds, `keys` seconds in
+	struct IdleSoundsDef { float cycle = 0.0f; std::vector<std::pair<float, std::string>> keys; };
+	std::unordered_map<std::string, IdleSoundsDef> idleSounds;   // lowercase object id
 	// Voice lines by their lowercase "vo\...mp3" path. Their files are named from it (voiceName: the converter's
 	// snd_name), so only the path is kept; the odd one whose file isn't is kept with its file
 	std::unordered_set<std::string> voices;

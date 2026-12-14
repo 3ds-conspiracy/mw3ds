@@ -303,6 +303,49 @@ def animation_sounds(db, arch):
         elif any(b["type"] == "NiTextKeyExtraData" for b in nif.blocks):
             for keys in world_entry(nif, "", False, rec.id.lower() in scripted).get("sounds", {}).values():
                 out.update(s for _, s in keys)
+    # (and the still activators' idle calls: idle_sounds)
+    for entry in idle_sounds(db, arch).values():
+        out.update(s for _, s in entry["keys"])
+    return out
+
+
+def idle_sounds(db, arch):
+    """Activators drawn still whose model's "Idle" group carries "Sound:" keys (the silt striders' Silt_1 / Silt_2 calls):
+    OpenMW gives every animated object a CharacterController that plays its Idle over and over from the cell's load
+    (CharacterController::refreshIdleAnims, no loop count), so the keys sound once per round. The model here stays baked
+    in its cell, so only its sounds are kept: {object id: {"cycle": seconds per round, "keys": [[seconds in, sound id]]}}.
+    Not the world objects drawn as their pieces (particles.WORLD_FX, the scripted and animated-collision ones): their
+    groups are played by the engine's world visuals."""
+    from nif import Nif
+    from particles import WORLD_FX, scripted_group_objects
+    drawn = set(WORLD_FX) | scripted_group_objects(db)
+    out, by_model = {}, {}
+    for oid, rec in db["objects"].items():
+        model = (rec.zstr("MODL") or "").lower() if rec.tag == "ACTI" else ""
+        if not model or oid in drawn:
+            continue
+        if model not in by_model:
+            by_model[model] = None
+            try:
+                nif = Nif(arch.read("meshes/" + model))
+            except Exception:
+                continue
+            span = {}
+            for b in nif.blocks:
+                if b["type"] != "NiTextKeyExtraData":
+                    continue
+                for t, text in b.get("keys", []):
+                    for line in text.replace(chr(13), "").split(chr(10)):
+                        name, _, what = (x.strip().lower() for x in line.partition(":"))
+                        if name == "idle" and what in ("start", "stop"):
+                            span[what] = float(t)
+            if "start" in span and span.get("stop", 0.0) > span["start"]:
+                keys = sound_keys(nif, [(span["start"], span["stop"])])
+                if keys:
+                    by_model[model] = {"cycle": round(span["stop"] - span["start"], 3),
+                                       "keys": [[round(t - span["start"], 3), s.lower()] for t, s in keys]}
+        if by_model[model]:
+            out[oid] = by_model[model]
     return out
 
 
