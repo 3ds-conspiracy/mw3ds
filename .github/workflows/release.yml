@@ -71,7 +71,7 @@ jobs:
           if [ -z "$BUILD_TOOLS_SHA256" ]; then echo "BUILD_TOOLS_SHA256 is not set in release.yml"; exit 1; fi
           curl -fsSL -o build-tools.zip "$BUILD_TOOLS_URL"
           echo "$BUILD_TOOLS_SHA256  build-tools.zip" | sha256sum -c -
-          mkdir -p build-tools && unzip -q build-tools.zip -d build-tools
+          python -m zipfile -e build-tools.zip build-tools
       - name: Assemble the converter
         shell: bash
         env:
